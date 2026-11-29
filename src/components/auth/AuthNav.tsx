@@ -1,9 +1,12 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { auth } from "@/auth";
 import { logout } from "@/lib/auth/actions";
 
 /** 헤더의 로그인 상태 영역 (서버 컴포넌트, layout 에서 Suspense 로 감싸 사용) */
 export async function AuthNav() {
+  // auth()는 세션을 갱신하며 무작위 값을 만들기 때문에, 미리 렌더링(prefetch)하지 않고 요청 시점에만 실행합니다.
+  await connection();
   const session = await auth();
 
   if (!session?.user) {

@@ -12,7 +12,7 @@ import { signInSocialUser, verifyEmailUser, type UserRole } from "@/lib/auth/use
  *
  * - 이메일/비밀번호 로그인 + 카카오/네이버/구글 소셜 로그인
  * - 세션은 JWT(쿠키)로 관리하고, 회원 정보는 MongoDB users 컬렉션에 저장합니다.
- * - 소셜 로그인은 .env.local 에 해당 키(AUTH_KAKAO_ID 등)가 있을 때만 켜집니다.
+ * - 소셜 로그인은 .env 에 해당 키(AUTH_KAKAO_ID 등)가 있을 때만 켜집니다.
  */
 
 declare module "next-auth" {
@@ -41,7 +41,30 @@ const providers: Provider[] = [
     },
   }),
 ];
-if (process.env.AUTH_KAKAO_ID) providers.push(Kakao);
+if (process.env.AUTH_KAKAO_ID) {
+  providers.push(
+    Kakao({
+      // 기본 구현은 사용자 정보 응답이 오류여도 그대로 읽어서 원인이 가려지므로, 직접 요청하고 오류를 기록합니다.
+      userinfo: {
+        url: "https://kapi.kakao.com/v2/user/me",
+        async request({ tokens }: { tokens: { access_token?: string } }) {
+          const res = await fetch("https://kapi.kakao.com/v2/user/me", {
+            headers: {
+              Authorization: `Bearer ${tokens.access_token}`,
+              "Content-Type": "application/x-www-form-urlencoded;charset=utf-8",
+            },
+          });
+          const body = await res.json().catch(() => null);
+          if (!res.ok || !body?.id) {
+            console.error("[kakao] 사용자 정보 요청 실패", res.status, body);
+            throw new Error(`Kakao userinfo failed: ${res.status} ${JSON.stringify(body)}`);
+          }
+          return body;
+        },
+      },
+    }),
+  );
+}
 if (process.env.AUTH_NAVER_ID) providers.push(Naver);
 if (process.env.AUTH_GOOGLE_ID) providers.push(Google);
 

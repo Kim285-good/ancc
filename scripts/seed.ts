@@ -9,7 +9,7 @@ import { albums, bulletins, notices, sermons } from "../src/lib/data/mock.ts";
 
 const uri = process.env.MONGODB_URI;
 if (!uri) {
-  console.error("MONGODB_URI 가 없습니다. .env.local 파일을 확인하세요.");
+  console.error("MONGODB_URI 가 없습니다. .env 파일을 확인하세요.");
   process.exit(1);
 }
 
