@@ -3,12 +3,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Section } from "@/components/ui";
-import { getAlbum, getAlbums } from "@/lib/data";
+import { getAlbum, getAlbums, staticIdParams } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 
 export async function generateStaticParams() {
-  const albums = await getAlbums();
-  return albums.map((a) => ({ id: a.id }));
+  return staticIdParams(await getAlbums());
 }
 
 export async function generateMetadata({ params }: PageProps<"/news/gallery/[id]">): Promise<Metadata> {

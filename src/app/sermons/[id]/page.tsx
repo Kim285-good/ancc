@@ -2,12 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Section, YouTubeEmbed } from "@/components/ui";
-import { getSermon, getSermons } from "@/lib/data";
+import { getSermon, getSermons, staticIdParams } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 
 export async function generateStaticParams() {
-  const sermons = await getSermons();
-  return sermons.map((s) => ({ id: s.id }));
+  return staticIdParams(await getSermons());
 }
 
 export async function generateMetadata({ params }: PageProps<"/sermons/[id]">): Promise<Metadata> {

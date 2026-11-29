@@ -2,12 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Section } from "@/components/ui";
-import { getNotice, getNotices } from "@/lib/data";
+import { getNotice, getNotices, staticIdParams } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 
 export async function generateStaticParams() {
-  const notices = await getNotices();
-  return notices.map((n) => ({ id: n.id }));
+  return staticIdParams(await getNotices());
 }
 
 export async function generateMetadata({ params }: PageProps<"/news/[id]">): Promise<Metadata> {

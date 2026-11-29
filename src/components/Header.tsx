@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { navItems, site } from "@/config/site";
 
-export function Header() {
+/** auth: 로그인 상태 영역 (layout 에서 서버 컴포넌트로 넘겨받음) */
+export function Header({ auth }: { auth?: ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -18,7 +19,8 @@ export function Header() {
           {site.name}
         </Link>
 
-        <nav className="hidden md:block" aria-label="주 메뉴">
+        <div className="hidden items-center gap-10 md:flex">
+        <nav aria-label="주 메뉴">
           <ul className="flex gap-8">
             {navItems.map((item) => (
               <li key={item.href}>
@@ -35,6 +37,8 @@ export function Header() {
             ))}
           </ul>
         </nav>
+        {auth}
+        </div>
 
         <button
           type="button"
@@ -65,6 +69,7 @@ export function Header() {
               </li>
             ))}
           </ul>
+          {auth && <div className="container-page border-t border-line py-4">{auth}</div>}
         </nav>
       )}
     </header>
