@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { auth } from "@/auth";
-import { logout } from "@/lib/auth/actions";
+import { LogoutButton } from "./LogoutButton";
 
 /** 헤더의 로그인 상태 영역 (서버 컴포넌트, layout 에서 Suspense 로 감싸 사용) */
 export async function AuthNav() {
@@ -29,11 +29,14 @@ export async function AuthNav() {
         <Link href="/signup/complete" className="rounded-full bg-ink px-4 py-2 text-white hover:bg-ink/90">
           가입 완료하기
         </Link>
-        <form action={logout}>
-          <button type="submit" className="text-muted hover:text-ink">
-            나가기
-          </button>
-        </form>
+        <LogoutButton
+          className="text-muted hover:text-ink"
+          title="가입을 그만두시겠습니까?"
+          description="입력하신 정보는 저장되지 않으며, 다음에 다시 로그인하면 이어서 가입할 수 있습니다."
+          confirmLabel="나가기"
+        >
+          나가기
+        </LogoutButton>
       </div>
     );
   }
@@ -41,11 +44,7 @@ export async function AuthNav() {
   return (
     <div className="flex items-center gap-4 text-sm font-medium">
       <span className="text-ink">{session.user.name}님</span>
-      <form action={logout}>
-        <button type="submit" className="text-muted hover:text-ink">
-          로그아웃
-        </button>
-      </form>
+      <LogoutButton className="text-muted hover:text-ink" />
     </div>
   );
 }

@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { auth } from "@/auth";
 import { AuthCard } from "@/components/auth/AuthCard";
-import { logout } from "@/lib/auth/actions";
+import { LogoutButton } from "@/components/auth/LogoutButton";
 import { SocialSignupForm } from "./SocialSignupForm";
 
 export const metadata: Metadata = { title: "추가 정보 입력" };
@@ -20,11 +20,16 @@ export default function SocialSignupCompletePage() {
       <Suspense fallback={<div className="h-[420px]" />}>
         <PendingSignup />
       </Suspense>
-      <form action={logout} className="mt-6 text-center">
-        <button type="submit" className="text-sm text-muted underline underline-offset-4 hover:text-ink">
+      <div className="mt-6 text-center">
+        <LogoutButton
+          className="text-sm text-muted underline underline-offset-4 hover:text-ink"
+          title="가입을 그만두시겠습니까?"
+          description="입력하신 정보는 저장되지 않으며, 다음에 다시 로그인하면 이어서 가입할 수 있습니다."
+          confirmLabel="나가기"
+        >
           가입하지 않고 나가기
-        </button>
-      </form>
+        </LogoutButton>
+      </div>
     </AuthCard>
   );
 }
