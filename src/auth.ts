@@ -5,7 +5,18 @@ import Kakao from "next-auth/providers/kakao";
 import Naver from "next-auth/providers/naver";
 import type { Provider } from "next-auth/providers";
 import { isDbConfigured } from "@/lib/db/mongodb";
-import { findSocialUser, signInSocialUser, verifyEmailUser, type SocialAccount, type UserRole } from "@/lib/auth/users";
+import { takeLinkIntent } from "@/lib/auth/link-intent";
+import {
+  AccountInUseError,
+  findSocialUser,
+  getUser,
+  linkAccount,
+  signInSocialUser,
+  toSessionUser,
+  verifyEmailUser,
+  type SocialAccount,
+  type UserRole,
+} from "@/lib/auth/users";
 
 /**
  * NextAuth (Auth.js v5) 설정
@@ -15,13 +26,19 @@ import { findSocialUser, signInSocialUser, verifyEmailUser, type SocialAccount, 
  * - 소셜 로그인은 .env 에 해당 키(AUTH_KAKAO_ID 등)가 있을 때만 켜집니다.
  * - 처음 온 소셜 계정은 바로 가입시키지 않고 "가입 대기" 세션(user.pendingAccount)만 만듭니다.
  *   /signup/complete 에서 필수 정보를 입력해야 회원이 만들어지고 정식 세션으로 바뀝니다.
+ * - 이미 로그인한 회원이 내 정보에서 [연결]을 누르면 소셜 계정을 그 회원에 붙입니다 (link-intent.ts).
+ * - 세션 정보(이름·권한·이메일 인증)는 최대 1분마다 DB와 맞춥니다. 탈퇴·삭제된 회원은 자동 로그아웃됩니다.
  */
+
+/** 세션 정보를 DB와 다시 맞추는 간격 */
+const REFRESH_MS = 60 * 1000;
 
 declare module "next-auth" {
   interface Session {
     user: {
       id: string;
       role: UserRole;
+      isEmailVerified: boolean;
       /** 소셜 로그인은 했지만 아직 추가 정보를 입력하지 않은 상태 (id 는 빈 문자열) */
       pendingAccount?: SocialAccount;
     } & DefaultSession["user"];
@@ -33,6 +50,7 @@ type AuthUser = {
   name?: string | null;
   email?: string | null;
   role?: UserRole;
+  emailVerified?: boolean;
   pendingAccount?: SocialAccount;
 };
 
@@ -93,13 +111,29 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
       if (!account || account.type === "credentials") return true;
       if (!isDbConfigured()) return "/login?error=NoDatabase";
 
-      const pendingAccount = { provider: account.provider, providerAccountId: account.providerAccountId };
-      const result = await signInSocialUser({ ...pendingAccount, email: user.email });
+      const social = { provider: account.provider, providerAccountId: account.providerAccountId };
+
+      // 내 정보에서 [연결]을 눌러 온 경우: 로그인한 회원에 이 소셜 계정을 붙입니다.
+      const linkUserId = await takeLinkIntent(account.provider);
+      if (linkUserId) {
+        try {
+          await linkAccount(linkUserId, social);
+        } catch (err) {
+          if (err instanceof AccountInUseError) return "/account?error=AccountInUse";
+          throw err;
+        }
+        const doc = await getUser(linkUserId);
+        if (!doc) return "/login";
+        Object.assign(user, toSessionUser(doc));
+        return true;
+      }
+
+      const result = await signInSocialUser({ ...social, email: user.email });
       if (!result.ok) return `/login?error=${result.reason}`;
 
       // jwt 콜백에서 우리 DB의 id/role 을 쓰도록 넘겨줍니다.
       if (result.user) Object.assign(user, result.user);
-      else Object.assign(user, { pendingAccount });
+      else Object.assign(user, { pendingAccount: social });
       return true;
     },
 
@@ -116,21 +150,35 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
         } else {
           token.uid = u.id;
           token.role = u.role ?? "member";
+          token.emailVerified = Boolean(u.emailVerified);
+          token.checkedAt = Date.now();
           delete token.pendingAccount;
         }
+        return token;
       }
 
       // 추가 정보 입력이 끝나면(unstable_update 호출) DB에서 회원을 다시 찾아 정식 세션으로 바꿉니다.
       // 클라이언트도 세션 update 를 요청할 수 있으므로, 넘어온 값은 쓰지 않고 DB만 믿습니다.
-      if (trigger === "update" && token.pendingAccount) {
+      if (token.pendingAccount) {
+        if (trigger !== "update") return token;
         const found = await findSocialUser(token.pendingAccount as SocialAccount);
-        if (found) {
-          token.uid = found.id;
-          token.role = found.role;
-          token.name = found.name;
-          token.email = found.email;
-          delete token.pendingAccount;
-        }
+        if (!found) return token;
+        token.uid = found.id;
+        delete token.pendingAccount;
+        token.checkedAt = 0; // 아래에서 바로 DB 값으로 채움
+      }
+
+      // 정식 회원: 일정 간격마다(또는 정보 수정 직후) DB 값으로 세션을 갱신합니다.
+      if (token.uid && (trigger === "update" || Date.now() - Number(token.checkedAt ?? 0) > REFRESH_MS)) {
+        if (!isDbConfigured()) return token;
+        const doc = await getUser(String(token.uid));
+        if (!doc) return null; // 탈퇴·삭제된 회원 → 로그아웃
+        const u = toSessionUser(doc);
+        token.name = u.name;
+        token.email = u.email;
+        token.role = u.role;
+        token.emailVerified = u.emailVerified;
+        token.checkedAt = Date.now();
       }
       return token;
     },
@@ -138,6 +186,7 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
     async session({ session, token }) {
       session.user.id = String(token.uid ?? "");
       session.user.role = (token.role as UserRole | undefined) ?? "member";
+      session.user.isEmailVerified = Boolean(token.emailVerified);
       if (token.pendingAccount) session.user.pendingAccount = token.pendingAccount as SocialAccount;
       return session;
     },

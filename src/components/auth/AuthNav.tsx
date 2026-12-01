@@ -43,7 +43,9 @@ export async function AuthNav() {
 
   return (
     <div className="flex items-center gap-4 text-sm font-medium">
-      <span className="text-ink">{session.user.name}님</span>
+      <Link href="/account" className="text-ink hover:underline underline-offset-4" title="내 정보">
+        {session.user.name}님
+      </Link>
       <LogoutButton className="text-muted hover:text-ink" />
     </div>
   );

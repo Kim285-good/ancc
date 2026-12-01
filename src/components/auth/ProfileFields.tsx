@@ -13,10 +13,19 @@ import { PhotoCropDialog } from "./PhotoCropDialog";
  * 증명사진 · 이름 · 이메일 · 생년월일 · 성별 · 직분 · 휴대폰 · 주소
  * (개인정보 동의는 폼 마지막에 <PrivacyAgree /> 로 따로 넣습니다)
  */
-export function ProfileFields({ values, errors }: { values?: Partial<SignupValues>; errors: ProfileErrors }) {
+export function ProfileFields({
+  values,
+  errors,
+  currentPhotoUrl,
+}: {
+  values?: Partial<SignupValues>;
+  errors: ProfileErrors;
+  /** 내 정보 수정: 지금 등록된 사진 주소. 있으면 사진을 새로 고르지 않아도 됩니다. */
+  currentPhotoUrl?: string;
+}) {
   return (
     <>
-      <PhotoField error={errors.photo} />
+      <PhotoField error={errors.photo} currentUrl={currentPhotoUrl} />
       <Field label="이름" name="name" autoComplete="name" required defaultValue={values?.name} error={errors.name} />
       <Field
         label="이메일"
@@ -58,12 +67,13 @@ function ErrorText({ id, children }: { id: string; children?: string }) {
  * 증명사진: 사진을 고르면 크롭 창이 열리고, 3:4로 자른 600×800 JPEG 가 폼의 photo 로 제출됩니다.
  * (원본은 올리지 않습니다. 형식·용량은 서버에서도 다시 검사)
  */
-function PhotoField({ error }: { error?: string }) {
+function PhotoField({ error, currentUrl }: { error?: string; currentUrl?: string }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const croppedRef = useRef<File | null>(null); // 마지막으로 확정한 사진 (크롭 취소 시 되돌리기용)
   const [source, setSource] = useState<string>(); // 크롭 중인 원본 (blob URL)
   const [lastSource, setLastSource] = useState<string>(); // "다시 자르기"용 원본
-  const [preview, setPreview] = useState<string>();
+  const [preview, setPreview] = useState<string>(); // 새로 자른 사진 (blob URL)
+  const shownPhoto = preview ?? currentUrl;
   const [localError, setLocalError] = useState<string>();
   const shownError = localError ?? error;
 
@@ -117,10 +127,10 @@ function PhotoField({ error }: { error?: string }) {
             shownError ? "border-red-600" : "border-line"
           }`}
         >
-          {preview ? (
-            // 업로드 전 로컬 미리보기(blob URL)라 next/image 대신 img 를 씁니다.
+          {shownPhoto ? (
+            // blob URL 미리보기·권한 확인 후 이동하는 주소라 next/image 대신 img 를 씁니다.
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={preview} alt="선택한 증명사진 미리보기" className="h-full w-full object-cover" />
+            <img src={shownPhoto} alt="증명사진" className="h-full w-full object-cover" />
           ) : (
             "3 × 4"
           )}
@@ -128,14 +138,14 @@ function PhotoField({ error }: { error?: string }) {
         <div className="min-w-0 space-y-2">
           <div className="flex flex-wrap gap-2">
             <label className="inline-flex h-10 cursor-pointer items-center rounded-xl border border-line bg-white px-4 text-sm font-semibold transition hover:bg-surface focus-within:ring-2 focus-within:ring-ink/10">
-              {preview ? "다른 사진 선택" : "사진 선택"}
+              {shownPhoto ? "다른 사진 선택" : "사진 선택"}
               <input
                 ref={inputRef}
                 type="file"
                 name="photo"
                 accept={PHOTO_TYPES.join(",")}
                 className="sr-only"
-                required
+                required={!currentUrl}
                 aria-invalid={shownError ? true : undefined}
                 aria-describedby={shownError ? "field-photo-error" : "field-photo-hint"}
                 onChange={onChange}
@@ -152,7 +162,9 @@ function PhotoField({ error }: { error?: string }) {
             )}
           </div>
           <p id="field-photo-hint" className="text-sm text-muted">
-            얼굴이 잘 보이는 정면 사진 · 3:4 비율로 잘라서 올립니다
+            {currentUrl && !preview
+              ? "바꾸려면 새 사진을 선택하세요 · 3:4 비율로 잘라서 올립니다"
+              : "얼굴이 잘 보이는 정면 사진 · 3:4 비율로 잘라서 올립니다"}
           </p>
         </div>
       </div>

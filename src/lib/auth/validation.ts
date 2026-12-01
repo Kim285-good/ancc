@@ -47,8 +47,15 @@ function photoError(photo: FormDataEntryValue | null) {
   if (photo.size > PHOTO_MAX_BYTES) return `사진은 ${PHOTO_MAX_BYTES / 1024 / 1024}MB 이하로 올려 주세요.`;
 }
 
-/** 이메일 가입과 소셜 가입에 공통으로 필요한 정보 */
-export function validateProfile(form: FormData) {
+/**
+ * 회원 정보 (이메일 가입·소셜 가입·내 정보 수정 공통)
+ * - photo: "required" 면 사진 필수, "optional" 이면 새로 고른 경우에만 검사 (내 정보 수정)
+ * - agree: 개인정보 동의 체크 필요 여부 (가입할 때만)
+ */
+export function validateProfile(
+  form: FormData,
+  { photo: photoMode = "required", agree: needAgree = true }: { photo?: "required" | "optional"; agree?: boolean } = {},
+) {
   const values: SignupValues = {
     name: String(form.get("name") ?? "").trim(),
     email: String(form.get("email") ?? "").trim(),
@@ -84,32 +91,39 @@ export function validateProfile(form: FormData) {
   if (!GENDERS.some((g) => g.value === values.gender)) errors.gender = "성별을 선택해 주세요.";
   if (!(POSITIONS as readonly string[]).includes(values.position)) errors.position = "직분을 선택해 주세요.";
 
-  const photoErr = photoError(photo);
+  const hasPhoto = photo instanceof File && photo.size > 0;
+  const photoErr = photoMode === "required" || hasPhoto ? photoError(photo) : undefined;
   if (photoErr) errors.photo = photoErr;
 
-  if (!agree) errors.agree = "개인정보 수집·이용에 동의해 주세요.";
+  if (needAgree && !agree) errors.agree = "개인정보 수집·이용에 동의해 주세요.";
 
   return {
     values,
     profile: values as ProfileInput, // ok 일 때만 사용
-    photo: photo as File, // ok 일 때만 사용
+    photo: hasPhoto ? (photo as File) : undefined, // 사진을 고르지 않았으면 undefined
     errors,
     ok: Object.keys(errors).length === 0,
   };
 }
 
-/** 이메일 회원가입: 공통 정보 + 비밀번호 */
-export function validateSignup(form: FormData) {
-  const { errors: profileErrors, ...rest } = validateProfile(form);
+export type PasswordErrors = Partial<Record<"password" | "passwordConfirm", string>>;
+
+/** 새 비밀번호 + 확인 (가입·변경·재설정 공통) */
+export function validateNewPassword(form: FormData) {
   const password = String(form.get("password") ?? "");
   const passwordConfirm = String(form.get("passwordConfirm") ?? "");
-
-  const errors: SignupErrors = { ...profileErrors };
+  const errors: PasswordErrors = {};
   if (password.length < 8) errors.password = "비밀번호는 8자 이상이어야 합니다.";
   else if (password.length > 72) errors.password = "비밀번호는 72자 이하로 입력해 주세요.";
   else if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) errors.password = "영문과 숫자를 함께 사용해 주세요.";
-
   if (password !== passwordConfirm) errors.passwordConfirm = "비밀번호가 일치하지 않습니다.";
+  return { password, errors, ok: Object.keys(errors).length === 0 };
+}
 
-  return { ...rest, password, errors, ok: Object.keys(errors).length === 0 };
+/** 이메일 회원가입: 공통 정보 + 비밀번호 */
+export function validateSignup(form: FormData) {
+  const { errors: profileErrors, photo, ...rest } = validateProfile(form);
+  const { password, errors: passwordErrors } = validateNewPassword(form);
+  const errors: SignupErrors = { ...profileErrors, ...passwordErrors };
+  return { ...rest, photo: photo as File, password, errors, ok: Object.keys(errors).length === 0 };
 }
