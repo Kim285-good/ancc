@@ -10,6 +10,9 @@ export type SignupValues = {
   birthDate: string; // YYYY-MM-DD
   gender: string;
   position: string;
+  zonecode: string; // 우편번호 (5자리)
+  address: string; // 우편번호 검색으로 고른 기본 주소
+  addressDetail: string; // 동·호수 등 세부 주소
 };
 export type ProfileErrors = Partial<Record<keyof SignupValues | "photo" | "agree", string>>;
 export type SignupErrors = ProfileErrors & Partial<Record<"password" | "passwordConfirm", string>>;
@@ -19,6 +22,13 @@ export type ProfileInput = Omit<SignupValues, "gender" | "position"> & { gender:
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^01[016789]-?\d{3,4}-?\d{4}$/;
+const ZONECODE_RE = /^\d{5}$/;
+
+/** 01012345678 / 010-1234-5678 → 010-1234-5678 */
+function formatPhone(phone: string) {
+  const d = phone.replace(/\D/g, "");
+  return d.length === 11 ? `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}` : `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`;
+}
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 function birthDateError(value: string) {
@@ -46,6 +56,9 @@ export function validateProfile(form: FormData) {
     birthDate: String(form.get("birthDate") ?? "").trim(),
     gender: String(form.get("gender") ?? ""),
     position: String(form.get("position") ?? ""),
+    zonecode: String(form.get("zonecode") ?? "").trim(),
+    address: String(form.get("address") ?? "").trim(),
+    addressDetail: String(form.get("addressDetail") ?? "").trim(),
   };
   const photo = form.get("photo");
   const agree = form.get("agree") === "on";
@@ -56,7 +69,14 @@ export function validateProfile(form: FormData) {
 
   if (!EMAIL_RE.test(values.email)) errors.email = "올바른 이메일 주소를 입력해 주세요.";
 
-  if (values.phone && !PHONE_RE.test(values.phone)) errors.phone = "휴대폰 번호 형식이 올바르지 않습니다. 예: 010-1234-5678";
+  if (!values.phone) errors.phone = "휴대폰 번호를 입력해 주세요.";
+  else if (!PHONE_RE.test(values.phone)) errors.phone = "휴대폰 번호 형식이 올바르지 않습니다. 예: 010-1234-5678";
+  else values.phone = formatPhone(values.phone);
+
+  if (!ZONECODE_RE.test(values.zonecode) || !values.address || values.address.length > 200) {
+    errors.address = "우편번호 검색으로 주소를 선택해 주세요.";
+  }
+  if (values.addressDetail.length > 100) errors.addressDetail = "세부 주소는 100자 이내로 입력해 주세요.";
 
   const birth = birthDateError(values.birthDate);
   if (birth) errors.birthDate = birth;

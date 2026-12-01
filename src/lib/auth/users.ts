@@ -16,7 +16,8 @@ export type UserRole = "member" | "admin";
 export type UserDoc = {
   name: string;
   email?: string; // 소문자로 저장
-  phone?: string;
+  phone?: string; // 010-1234-5678
+  address?: { zonecode: string; address: string; detail?: string };
   birthDate?: string; // YYYY-MM-DD
   gender?: Gender;
   position?: Position; // 직분
@@ -62,7 +63,12 @@ export class EmailTakenError extends Error {}
 const profileFields = (input: ProfileInput, photo: UploadedImage) => ({
   name: input.name,
   email: normalizeEmail(input.email),
-  ...(input.phone && { phone: input.phone }),
+  phone: input.phone,
+  address: {
+    zonecode: input.zonecode,
+    address: input.address,
+    ...(input.addressDetail && { detail: input.addressDetail }),
+  },
   birthDate: input.birthDate,
   gender: input.gender,
   position: input.position,

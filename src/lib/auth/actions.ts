@@ -17,10 +17,13 @@ const NO_UPLOAD_MESSAGE = "사진 업로드 설정이 되어 있지 않습니다
 const UPLOAD_FAILED_MESSAGE = "사진을 올리는 중 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.";
 const SIGNUP_FAILED_MESSAGE = "가입 중 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.";
 
+/** 증명사진을 올릴 Cloudinary 폴더 (대소문자 구분) */
+const PHOTO_FOLDER = "Member";
+
 /** 증명사진 업로드. 실패하면 null */
 async function uploadProfilePhoto(photo: File): Promise<UploadedImage | null> {
   try {
-    return await uploadImage(photo, "ancc/profiles");
+    return await uploadImage(photo, PHOTO_FOLDER);
   } catch (err) {
     console.error(err);
     return null;

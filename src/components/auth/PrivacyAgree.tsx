@@ -15,7 +15,7 @@ export function PrivacyAgree({ error }: { error?: string }) {
       <details id="agree-detail" className="mt-2 pl-8 text-sm text-muted">
         <summary className="cursor-pointer">내용 보기</summary>
         <ul className="mt-2 list-disc space-y-1 pl-4">
-          <li>수집 항목: 증명사진, 이름, 이메일, 생년월일, 성별, 직분, 휴대폰 번호(선택)</li>
+          <li>수집 항목: 증명사진, 이름, 이메일, 생년월일, 성별, 직분, 휴대폰 번호, 주소</li>
           <li>이용 목적: 교인 확인 및 회원 관리, 교회 소식 안내</li>
           <li>보유 기간: 회원 탈퇴 시까지</li>
         </ul>

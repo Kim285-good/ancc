@@ -3,11 +3,12 @@
 import { useEffect, useState, type ChangeEvent } from "react";
 import { GENDERS, PHOTO_MAX_BYTES, PHOTO_TYPES, POSITIONS } from "@/lib/auth/profile";
 import type { ProfileErrors, SignupValues } from "@/lib/auth/validation";
+import { AddressField } from "./AddressField";
 import { Field } from "./AuthCard";
 
 /**
  * 이메일 가입·소셜 가입 공통 입력 항목
- * 증명사진 · 이름 · 이메일 · 생년월일 · 성별 · 직분 · 휴대폰
+ * 증명사진 · 이름 · 이메일 · 생년월일 · 성별 · 직분 · 휴대폰 · 주소
  * (개인정보 동의는 폼 마지막에 <PrivacyAgree /> 로 따로 넣습니다)
  */
 export function ProfileFields({ values, errors }: { values?: Partial<SignupValues>; errors: ProfileErrors }) {
@@ -41,11 +42,12 @@ export function ProfileFields({ values, errors }: { values?: Partial<SignupValue
         name="phone"
         type="tel"
         autoComplete="tel"
-        optional
+        required
         placeholder="010-1234-5678"
         defaultValue={values?.phone}
         error={errors.phone}
       />
+      <AddressField defaultValues={values} error={errors.address} detailError={errors.addressDetail} />
     </>
   );
 }
