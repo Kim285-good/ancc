@@ -28,6 +28,7 @@ export function Field({
   error?: string;
   hint?: string;
   optional?: boolean;
+  ref?: React.Ref<HTMLInputElement>;
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "name" | "type">) {
   const id = `field-${name}`;
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;

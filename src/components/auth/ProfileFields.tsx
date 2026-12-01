@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useState, type ChangeEvent } from "react";
-import { GENDERS, PHOTO_MAX_BYTES, PHOTO_TYPES, POSITIONS } from "@/lib/auth/profile";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { GENDERS, PHOTO_SOURCE_MAX_BYTES, PHOTO_TYPES, POSITIONS } from "@/lib/auth/profile";
 import type { ProfileErrors, SignupValues } from "@/lib/auth/validation";
 import { AddressField } from "./AddressField";
 import { Field } from "./AuthCard";
+import { PhoneField } from "./PhoneField";
+import { PhotoCropDialog } from "./PhotoCropDialog";
 
 /**
  * 이메일 가입·소셜 가입 공통 입력 항목
@@ -37,16 +39,7 @@ export function ProfileFields({ values, errors }: { values?: Partial<SignupValue
       />
       <GenderField defaultValue={values?.gender} error={errors.gender} />
       <PositionField defaultValue={values?.position} error={errors.position} />
-      <Field
-        label="휴대폰 번호"
-        name="phone"
-        type="tel"
-        autoComplete="tel"
-        required
-        placeholder="010-1234-5678"
-        defaultValue={values?.phone}
-        error={errors.phone}
-      />
+      <PhoneField defaultValue={values?.phone} error={errors.phone} />
       <AddressField defaultValues={values} error={errors.address} detailError={errors.addressDetail} />
     </>
   );
@@ -61,30 +54,58 @@ function ErrorText({ id, children }: { id: string; children?: string }) {
   );
 }
 
-/** 증명사진: 고르면 바로 미리보기, 형식·용량은 브라우저에서 먼저 확인 (서버에서도 다시 검사) */
+/**
+ * 증명사진: 사진을 고르면 크롭 창이 열리고, 3:4로 자른 600×800 JPEG 가 폼의 photo 로 제출됩니다.
+ * (원본은 올리지 않습니다. 형식·용량은 서버에서도 다시 검사)
+ */
 function PhotoField({ error }: { error?: string }) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const croppedRef = useRef<File | null>(null); // 마지막으로 확정한 사진 (크롭 취소 시 되돌리기용)
+  const [source, setSource] = useState<string>(); // 크롭 중인 원본 (blob URL)
+  const [lastSource, setLastSource] = useState<string>(); // "다시 자르기"용 원본
   const [preview, setPreview] = useState<string>();
   const [localError, setLocalError] = useState<string>();
   const shownError = localError ?? error;
 
   useEffect(() => () => void (preview && URL.revokeObjectURL(preview)), [preview]);
+  useEffect(() => () => void (lastSource && URL.revokeObjectURL(lastSource)), [lastSource]);
+
+  /** input 의 파일을 바꿉니다 (null 이면 비움) */
+  function setInputFile(file: File | null) {
+    const input = inputRef.current;
+    if (!input) return;
+    const dt = new DataTransfer();
+    if (file) dt.items.add(file);
+    input.files = dt.files;
+  }
 
   function onChange(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
+    if (!file) return setInputFile(croppedRef.current); // 선택 창에서 취소
     setLocalError(undefined);
-    setPreview(undefined);
-    if (!file) return;
     if (!PHOTO_TYPES.includes(file.type)) {
       setLocalError("JPG, PNG, WEBP 형식의 사진만 올릴 수 있습니다.");
-      e.target.value = "";
-      return;
+      return setInputFile(croppedRef.current);
     }
-    if (file.size > PHOTO_MAX_BYTES) {
-      setLocalError(`사진은 ${PHOTO_MAX_BYTES / 1024 / 1024}MB 이하로 올려 주세요.`);
-      e.target.value = "";
-      return;
+    if (file.size > PHOTO_SOURCE_MAX_BYTES) {
+      setLocalError(`사진은 ${PHOTO_SOURCE_MAX_BYTES / 1024 / 1024}MB 이하로 골라 주세요.`);
+      return setInputFile(croppedRef.current);
     }
+    setSource(URL.createObjectURL(file));
+  }
+
+  function onCropDone(file: File) {
+    croppedRef.current = file;
+    setInputFile(file);
     setPreview(URL.createObjectURL(file));
+    if (source !== lastSource) setLastSource(source);
+    setSource(undefined);
+  }
+
+  function onCropCancel() {
+    setInputFile(croppedRef.current); // 이전에 확정한 사진으로 되돌림
+    if (source !== lastSource && source) URL.revokeObjectURL(source);
+    setSource(undefined);
   }
 
   return (
@@ -101,29 +122,42 @@ function PhotoField({ error }: { error?: string }) {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={preview} alt="선택한 증명사진 미리보기" className="h-full w-full object-cover" />
           ) : (
-            "사진 없음"
+            "3 × 4"
           )}
         </div>
-        <div className="min-w-0">
-          <label className="inline-flex h-10 cursor-pointer items-center rounded-xl border border-line bg-white px-4 text-sm font-semibold transition hover:bg-surface focus-within:ring-2 focus-within:ring-ink/10">
-            {preview ? "다른 사진 선택" : "사진 선택"}
-            <input
-              type="file"
-              name="photo"
-              accept={PHOTO_TYPES.join(",")}
-              className="sr-only"
-              required
-              aria-invalid={shownError ? true : undefined}
-              aria-describedby={shownError ? "field-photo-error" : "field-photo-hint"}
-              onChange={onChange}
-            />
-          </label>
-          <p id="field-photo-hint" className="mt-1.5 text-sm text-muted">
-            얼굴이 잘 보이는 정면 사진 · JPG/PNG/WEBP, {PHOTO_MAX_BYTES / 1024 / 1024}MB 이하
+        <div className="min-w-0 space-y-2">
+          <div className="flex flex-wrap gap-2">
+            <label className="inline-flex h-10 cursor-pointer items-center rounded-xl border border-line bg-white px-4 text-sm font-semibold transition hover:bg-surface focus-within:ring-2 focus-within:ring-ink/10">
+              {preview ? "다른 사진 선택" : "사진 선택"}
+              <input
+                ref={inputRef}
+                type="file"
+                name="photo"
+                accept={PHOTO_TYPES.join(",")}
+                className="sr-only"
+                required
+                aria-invalid={shownError ? true : undefined}
+                aria-describedby={shownError ? "field-photo-error" : "field-photo-hint"}
+                onChange={onChange}
+              />
+            </label>
+            {lastSource && (
+              <button
+                type="button"
+                onClick={() => setSource(lastSource)}
+                className="h-10 rounded-xl border border-line bg-white px-4 text-sm font-semibold transition hover:bg-surface"
+              >
+                다시 자르기
+              </button>
+            )}
+          </div>
+          <p id="field-photo-hint" className="text-sm text-muted">
+            얼굴이 잘 보이는 정면 사진 · 3:4 비율로 잘라서 올립니다
           </p>
         </div>
       </div>
       <ErrorText id="field-photo-error">{shownError}</ErrorText>
+      {source && <PhotoCropDialog src={source} onDone={onCropDone} onCancel={onCropCancel} />}
     </div>
   );
 }
