@@ -29,9 +29,9 @@ export function SocialButtons() {
         ))}
       </div>
       <p className="mt-4 text-center text-xs leading-relaxed text-muted">
-        소셜 계정으로 처음 로그인하면 회원으로 자동 가입되며,
+        소셜 계정으로 처음 로그인하면
         <br />
-        개인정보 수집·이용에 동의한 것으로 간주됩니다.
+        추가 정보를 입력한 뒤 가입이 완료됩니다.
       </p>
     </div>
   );

@@ -5,7 +5,7 @@ import Kakao from "next-auth/providers/kakao";
 import Naver from "next-auth/providers/naver";
 import type { Provider } from "next-auth/providers";
 import { isDbConfigured } from "@/lib/db/mongodb";
-import { signInSocialUser, verifyEmailUser, type UserRole } from "@/lib/auth/users";
+import { findSocialUser, signInSocialUser, verifyEmailUser, type SocialAccount, type UserRole } from "@/lib/auth/users";
 
 /**
  * NextAuth (Auth.js v5) 설정
@@ -13,13 +13,28 @@ import { signInSocialUser, verifyEmailUser, type UserRole } from "@/lib/auth/use
  * - 이메일/비밀번호 로그인 + 카카오/네이버/구글 소셜 로그인
  * - 세션은 JWT(쿠키)로 관리하고, 회원 정보는 MongoDB users 컬렉션에 저장합니다.
  * - 소셜 로그인은 .env 에 해당 키(AUTH_KAKAO_ID 등)가 있을 때만 켜집니다.
+ * - 처음 온 소셜 계정은 바로 가입시키지 않고 "가입 대기" 세션(user.pendingAccount)만 만듭니다.
+ *   /signup/complete 에서 필수 정보를 입력해야 회원이 만들어지고 정식 세션으로 바뀝니다.
  */
 
 declare module "next-auth" {
   interface Session {
-    user: { id: string; role: UserRole } & DefaultSession["user"];
+    user: {
+      id: string;
+      role: UserRole;
+      /** 소셜 로그인은 했지만 아직 추가 정보를 입력하지 않은 상태 (id 는 빈 문자열) */
+      pendingAccount?: SocialAccount;
+    } & DefaultSession["user"];
   }
 }
+
+type AuthUser = {
+  id?: string;
+  name?: string | null;
+  email?: string | null;
+  role?: UserRole;
+  pendingAccount?: SocialAccount;
+};
 
 export const socialProviders = [
   { id: "kakao", label: "카카오로 시작하기", enabled: Boolean(process.env.AUTH_KAKAO_ID) },
@@ -68,37 +83,54 @@ if (process.env.AUTH_KAKAO_ID) {
 if (process.env.AUTH_NAVER_ID) providers.push(Naver);
 if (process.env.AUTH_GOOGLE_ID) providers.push(Google);
 
-export const { handlers, auth, signIn, signOut } = NextAuth({
+export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
   providers,
   session: { strategy: "jwt", maxAge: 30 * 24 * 60 * 60 },
   pages: { signIn: "/login", error: "/login" },
   callbacks: {
-    /** 소셜 로그인 시 우리 users 컬렉션에 회원을 찾거나 만듭니다. */
+    /** 소셜 로그인 시 우리 users 컬렉션에서 회원을 찾습니다. 처음 온 계정이면 가입 대기 상태로 둡니다. */
     async signIn({ user, account }) {
       if (!account || account.type === "credentials") return true;
       if (!isDbConfigured()) return "/login?error=NoDatabase";
 
-      const result = await signInSocialUser({
-        provider: account.provider,
-        providerAccountId: account.providerAccountId,
-        name: user.name,
-        email: user.email,
-      });
+      const pendingAccount = { provider: account.provider, providerAccountId: account.providerAccountId };
+      const result = await signInSocialUser({ ...pendingAccount, email: user.email });
       if (!result.ok) return `/login?error=${result.reason}`;
 
       // jwt 콜백에서 우리 DB의 id/role 을 쓰도록 넘겨줍니다.
-      Object.assign(user, result.user);
+      if (result.user) Object.assign(user, result.user);
+      else Object.assign(user, { pendingAccount });
       return true;
     },
 
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger }) {
       if (user) {
-        const u = user as { id?: string; name?: string | null; email?: string | null; role?: UserRole };
-        token.uid = u.id;
-        token.role = u.role ?? "member";
+        const u = user as AuthUser;
         token.name = u.name;
         token.email = u.email;
         delete token.picture;
+        if (u.pendingAccount) {
+          token.pendingAccount = u.pendingAccount;
+          delete token.uid;
+          delete token.role;
+        } else {
+          token.uid = u.id;
+          token.role = u.role ?? "member";
+          delete token.pendingAccount;
+        }
+      }
+
+      // 추가 정보 입력이 끝나면(unstable_update 호출) DB에서 회원을 다시 찾아 정식 세션으로 바꿉니다.
+      // 클라이언트도 세션 update 를 요청할 수 있으므로, 넘어온 값은 쓰지 않고 DB만 믿습니다.
+      if (trigger === "update" && token.pendingAccount) {
+        const found = await findSocialUser(token.pendingAccount as SocialAccount);
+        if (found) {
+          token.uid = found.id;
+          token.role = found.role;
+          token.name = found.name;
+          token.email = found.email;
+          delete token.pendingAccount;
+        }
       }
       return token;
     },
@@ -106,6 +138,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async session({ session, token }) {
       session.user.id = String(token.uid ?? "");
       session.user.role = (token.role as UserRole | undefined) ?? "member";
+      if (token.pendingAccount) session.user.pendingAccount = token.pendingAccount as SocialAccount;
       return session;
     },
   },
