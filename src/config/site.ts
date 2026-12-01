@@ -34,11 +34,47 @@ export const site = {
   heroImage: "",
 } as const;
 
+/**
+ * 주 메뉴. 헤더의 펼침 메뉴(데스크톱)와 모바일 메뉴, 푸터에서 함께 씁니다.
+ * children 은 펼침 메뉴에 나오는 하위 메뉴입니다.
+ */
 export const navItems = [
-  { href: "/about", label: "교회소개" },
-  { href: "/worship", label: "예배안내" },
-  { href: "/sermons", label: "설교" },
-  { href: "/news", label: "교회소식" },
+  {
+    href: "/about",
+    label: "교회소개",
+    eyebrow: "About",
+    children: [
+      { href: "/about#greeting", label: "인사말" },
+      { href: "/about#vision", label: "비전" },
+      { href: "/about#history", label: "연혁" },
+      { href: "/about#people", label: "섬기는 분들" },
+    ],
+  },
+  {
+    href: "/worship",
+    label: "예배안내",
+    eyebrow: "Worship",
+    children: [
+      { href: "/worship#schedule", label: "예배 시간" },
+      { href: "/worship#location", label: "오시는 길" },
+    ],
+  },
+  {
+    href: "/sermons",
+    label: "설교",
+    eyebrow: "Sermons",
+    children: [{ href: "/sermons", label: "설교 다시보기" }],
+  },
+  {
+    href: "/news",
+    label: "교회소식",
+    eyebrow: "News",
+    children: [
+      { href: "/news", label: "공지사항" },
+      { href: "/news/bulletins", label: "주보" },
+      { href: "/news/gallery", label: "사진첩" },
+    ],
+  },
 ] as const;
 
 export type WorshipService = {

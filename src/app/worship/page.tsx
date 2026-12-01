@@ -10,9 +10,9 @@ export default function WorshipPage() {
 
   return (
     <>
-      <PageHero eyebrow="Worship" title="예배안내" description="누구나 함께 예배드릴 수 있습니다." />
+      <PageHero eyebrow="Worship" title="예배안내" description="예배 시간 · 오시는 길" />
 
-      <Section>
+      <Section id="schedule">
         <div className="grid gap-12 md:grid-cols-2">
           {worship.map((group) => (
             <div key={group.group}>
@@ -44,7 +44,7 @@ export default function WorshipPage() {
       </Section>
 
       <Section className="bg-surface">
-        <div id="location" className="scroll-mt-28">
+        <div id="location" className="scroll-mt-28 md:scroll-mt-40">
           <h2 className="text-2xl font-bold md:text-3xl">오시는 길</h2>
           <p className="mt-3 text-lg">
             {contact.address} {contact.addressDetail}

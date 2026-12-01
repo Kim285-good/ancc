@@ -6,7 +6,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   images: {
     // 관리자 페이지에서 올린 사진첩 사진 (Cloudinary)
-    remotePatterns: [new URL("https://res.cloudinary.com/**")],
+    // 홈 화면의 설교 영상 썸네일 (YouTube)
+    remotePatterns: [new URL("https://res.cloudinary.com/**"), new URL("https://i.ytimg.com/vi/**")],
   },
   experimental: {
     // 회원가입 폼에 증명사진(최대 5MB)이 담겨 오므로 server action 요청 크기 제한을 늘립니다. (기본 1MB)

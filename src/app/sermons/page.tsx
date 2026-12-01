@@ -12,7 +12,7 @@ export default async function SermonsPage() {
 
   return (
     <>
-      <PageHero eyebrow="Sermons" title="설교" description="주일 예배 말씀을 다시 듣고 묵상하세요." />
+      <PageHero eyebrow="Sermons" title="설교" description="주일 설교 다시보기" />
       <Section>
         {sermons.length === 0 ? (
           <p className="text-muted">등록된 설교가 없습니다.</p>
