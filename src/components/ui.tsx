@@ -28,9 +28,9 @@ export function SectionHeading({ title, href, linkLabel = "전체보기" }: { ti
   );
 }
 
-export function Section({ children, className = "" }: { children: ReactNode; className?: string }) {
+export function Section({ children, className = "", id }: { children: ReactNode; className?: string; id?: string }) {
   return (
-    <section className={`py-16 md:py-24 ${className}`}>
+    <section id={id} className={`scroll-mt-20 md:scroll-mt-32 py-16 md:py-24 ${className}`}>
       <div className="container-page">{children}</div>
     </section>
   );

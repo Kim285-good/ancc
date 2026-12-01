@@ -36,7 +36,7 @@ export default function AboutPage() {
     <>
       <PageHero eyebrow="About" title="교회소개" description={site.slogan} />
 
-      <Section>
+      <Section id="greeting">
         <div className="grid gap-10 md:grid-cols-[1fr_2fr]">
           <h2 className="text-2xl font-bold">인사말</h2>
           <div className="space-y-5 text-lg leading-relaxed">
@@ -50,7 +50,7 @@ export default function AboutPage() {
         </div>
       </Section>
 
-      <Section className="bg-surface">
+      <Section className="bg-surface" id="vision">
         <div className="grid gap-10 md:grid-cols-[1fr_2fr]">
           <h2 className="text-2xl font-bold">비전</h2>
           <div>
@@ -67,7 +67,7 @@ export default function AboutPage() {
         </div>
       </Section>
 
-      <Section>
+      <Section id="history">
         <div className="grid gap-10 md:grid-cols-[1fr_2fr]">
           <h2 className="text-2xl font-bold">연혁</h2>
           <ol className="border-l border-line">
@@ -82,7 +82,7 @@ export default function AboutPage() {
         </div>
       </Section>
 
-      <Section className="bg-surface">
+      <Section className="bg-surface" id="people">
         <div className="grid gap-10 md:grid-cols-[1fr_2fr]">
           <h2 className="text-2xl font-bold">섬기는 분들</h2>
           <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">
