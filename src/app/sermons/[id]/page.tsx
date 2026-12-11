@@ -34,7 +34,13 @@ export default async function SermonPage({ params }: PageProps<"/sermons/[id]">)
         <div className="mt-10">
           <YouTubeEmbed id={sermon.youtubeId} title={sermon.title} />
         </div>
-        {sermon.summary && <p className="mt-10 text-lg leading-relaxed">{sermon.summary}</p>}
+        {sermon.summary && (
+          <div className="mt-10 space-y-5 text-lg leading-relaxed">
+            {sermon.summary.split("\n").map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
+          </div>
+        )}
       </div>
     </Section>
   );

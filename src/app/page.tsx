@@ -108,7 +108,7 @@ export default async function HomePage() {
             <Eyebrow tone="dark">Welcome</Eyebrow>
             <h3 className="mt-2 text-2xl font-bold">처음 오셨나요?</h3>
             <ol className="mt-6 divide-y divide-white/15 border-t border-white/15">
-              <NumberedLink n={1} href="/about" title="교회 소개" sub="인사말 · 비전 · 연혁" tone="dark" />
+              <NumberedLink n={1} href="/about" title="교회 소개" sub="교회 소개 · 비전 · 섬기는 분들" tone="dark" />
               <NumberedLink n={2} href="/worship#schedule" title="예배 시간" sub="주일 · 주중" tone="dark" />
               <NumberedLink n={3} href="/worship#location" title="오시는 길" sub="위치 · 교통 · 주차" tone="dark" />
             </ol>
@@ -234,14 +234,14 @@ export default async function HomePage() {
         className="bg-surface"
         eyebrow="You Are Welcome"
         title="예배 안내"
-        description="주일예배 · 주중예배 · 오시는 길"
+        description="예배 · 모임 · 오시는 길"
         href="/worship"
         linkLabel="예배 안내 자세히"
       >
         <div className="grid gap-6 lg:grid-cols-2">
           {worship.map((group, gi) => (
             <div key={group.group} className="rounded-3xl bg-white p-7 shadow-sm ring-1 ring-line md:p-8">
-              <p className="text-xs font-semibold tracking-[0.2em] text-accent uppercase">{gi === 0 ? "Sunday" : "Weekday"}</p>
+              <p className="text-xs font-semibold tracking-[0.2em] text-accent uppercase">{gi === 0 ? "Worship" : "Groups"}</p>
               <h3 className="mt-1 text-xl font-bold">{group.group}</h3>
               <ol className="mt-5 divide-y divide-line border-t border-line">
                 {group.services.map((s, i) => (

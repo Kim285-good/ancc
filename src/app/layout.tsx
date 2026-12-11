@@ -31,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Header
           auth={
             <Suspense fallback={null}>
-              <AuthNav tone="dark" />
+              <AuthNav />
             </Suspense>
           }
           mobileAuth={

@@ -21,8 +21,20 @@ export function Footer() {
             </p>
             <p>
               T. <a href={`tel:${contact.phone}`} className="hover:text-white">{contact.phone}</a>
-              <span className="mx-3 text-white/20">|</span>
-              E. <a href={`mailto:${contact.email}`} className="hover:text-white">{contact.email}</a>
+              {contact.fax && (
+                <>
+                  <span className="mx-3 text-white/20">|</span>F. {contact.fax}
+                </>
+              )}
+              {contact.email && (
+                <>
+                  <span className="mx-3 text-white/20">|</span>
+                  E. <a href={`mailto:${contact.email}`} className="hover:text-white">{contact.email}</a>
+                </>
+              )}
+            </p>
+            <p className="text-white/40">
+              {site.name}(SINCE {site.foundedYear})는 {site.denomination} 교단에 속한 교회입니다.
             </p>
           </address>
           {social.length > 0 && (

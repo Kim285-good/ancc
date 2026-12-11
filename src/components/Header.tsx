@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -7,10 +8,9 @@ import { navItems, site } from "@/config/site";
 
 /**
  * 상단 영역
- * - 얇은 상단 줄: 관련 링크(유튜브 등) + 로그인 상태
  * - 주 메뉴: 데스크톱은 마우스를 올리거나 키보드로 들어가면 전체 메뉴가 펼쳐지고, 모바일은 전체 화면 메뉴
  *
- * auth / mobileAuth: 로그인 상태 영역 (layout 에서 서버 컴포넌트로 넘겨받음. 상단 줄용 / 모바일 메뉴용)
+ * auth / mobileAuth: 로그인 상태 영역 (layout 에서 서버 컴포넌트로 넘겨받음. 데스크톱 메뉴줄 오른쪽용 / 모바일 메뉴용)
  */
 export function Header({ auth, mobileAuth }: { auth?: ReactNode; mobileAuth?: ReactNode }) {
   const pathname = usePathname();
@@ -35,34 +35,8 @@ export function Header({ auth, mobileAuth }: { auth?: ReactNode; mobileAuth?: Re
     };
   }, [mobileOpen]);
 
-  const external = [
-    { label: "YouTube", href: site.links.youtube },
-    { label: "Instagram", href: site.links.instagram },
-    { label: "카카오톡 채널", href: site.links.kakao },
-  ].filter((l) => l.href);
-
   return (
     <header className="sticky top-0 z-40">
-      {/* 상단 줄 */}
-      <div className="hidden bg-ink text-white/70 md:block">
-        <div className="container-page flex h-9 items-center justify-between text-xs">
-          <ul className="flex gap-5">
-            {external.length > 0 ? (
-              external.map((l) => (
-                <li key={l.label}>
-                  <a href={l.href} target="_blank" rel="noreferrer" className="hover:text-white">
-                    {l.label} ↗
-                  </a>
-                </li>
-              ))
-            ) : (
-              <li className="tracking-[0.2em] uppercase">{site.nameEn}</li>
-            )}
-          </ul>
-          {auth}
-        </div>
-      </div>
-
       {/* 주 메뉴 */}
       <div
         className="relative border-b border-line bg-white/95 backdrop-blur"
@@ -75,9 +49,15 @@ export function Header({ auth, mobileAuth }: { auth?: ReactNode; mobileAuth?: Re
         }}
       >
         <div className="container-page flex h-16 items-center justify-between md:h-20">
-          <Link href="/" className="flex items-baseline gap-2">
-            <span className="text-xl font-bold tracking-tight">{site.name}</span>
-            <span className="hidden text-[11px] font-semibold tracking-[0.2em] text-muted uppercase sm:inline">{site.nameEn}</span>
+          <Link href="/" className="flex items-center">
+            <Image
+              src="/logo-wordmark.png"
+              alt={`${site.name} ${site.shortName} ${site.nameEn}`}
+              width={800}
+              height={210}
+              priority
+              className="h-9 w-auto md:h-11"
+            />
           </Link>
 
           <nav aria-label="주 메뉴" className="hidden h-full md:block">
@@ -100,6 +80,8 @@ export function Header({ auth, mobileAuth }: { auth?: ReactNode; mobileAuth?: Re
               ))}
             </ul>
           </nav>
+
+          <div className="hidden text-sm md:block">{auth}</div>
 
           <button
             type="button"

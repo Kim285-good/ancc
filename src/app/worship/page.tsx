@@ -5,12 +5,12 @@ import { directions, site, worship } from "@/config/site";
 export const metadata: Metadata = { title: "예배안내" };
 
 export default function WorshipPage() {
-  const { contact } = site;
+  const { contact, offeringAccount } = site;
   const query = encodeURIComponent(contact.address);
 
   return (
     <>
-      <PageHero eyebrow="Worship" title="예배안내" description="예배 시간 · 오시는 길" />
+      <PageHero eyebrow="Worship" title="예배안내" description="예배 및 모임 · 온라인 헌금 · 오시는 길" />
 
       <Section id="schedule">
         <div className="grid gap-12 md:grid-cols-2">
@@ -43,7 +43,18 @@ export default function WorshipPage() {
         </div>
       </Section>
 
-      <Section className="bg-surface">
+      <Section className="bg-surface" id="offering">
+        <h2 className="text-2xl font-bold md:text-3xl">온라인 헌금</h2>
+        <div className="mt-6 rounded-2xl bg-white p-6 md:p-8">
+          <p className="text-sm text-muted">통합 헌금계좌</p>
+          <p className="mt-2 text-xl font-bold tabular-nums md:text-2xl">
+            {offeringAccount.bank} {offeringAccount.number}
+          </p>
+          <p className="mt-1 text-muted">예금주: {offeringAccount.holder}</p>
+        </div>
+      </Section>
+
+      <Section>
         <div id="location" className="scroll-mt-28 md:scroll-mt-40">
           <h2 className="text-2xl font-bold md:text-3xl">오시는 길</h2>
           <p className="mt-3 text-lg">
@@ -51,6 +62,7 @@ export default function WorshipPage() {
           </p>
           <p className="mt-1 text-muted">
             전화 <a href={`tel:${contact.phone}`}>{contact.phone}</a>
+            {contact.fax && <span className="ml-4">팩스 {contact.fax}</span>}
           </p>
 
           <div className="mt-8 aspect-[16/9] overflow-hidden rounded-2xl bg-line md:aspect-[21/9]">
@@ -81,24 +93,25 @@ export default function WorshipPage() {
             </a>
           </div>
 
-          <div className="mt-12 grid gap-8 md:grid-cols-2">
-            <div>
-              <h3 className="text-lg font-bold">대중교통</h3>
-              <ul className="mt-3 list-disc space-y-1.5 pl-5 text-muted">
-                {directions.transit.map((t) => (
-                  <li key={t}>{t}</li>
+          {(directions.transit.length > 0 || directions.parking.length > 0) && (
+            <div className="mt-12 grid gap-8 md:grid-cols-2">
+              {[
+                { title: "대중교통", items: directions.transit },
+                { title: "주차 안내", items: directions.parking },
+              ]
+                .filter((d) => d.items.length > 0)
+                .map((d) => (
+                  <div key={d.title}>
+                    <h3 className="text-lg font-bold">{d.title}</h3>
+                    <ul className="mt-3 list-disc space-y-1.5 pl-5 text-muted">
+                      {d.items.map((t) => (
+                        <li key={t}>{t}</li>
+                      ))}
+                    </ul>
+                  </div>
                 ))}
-              </ul>
             </div>
-            <div>
-              <h3 className="text-lg font-bold">주차 안내</h3>
-              <ul className="mt-3 list-disc space-y-1.5 pl-5 text-muted">
-                {directions.parking.map((t) => (
-                  <li key={t}>{t}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
+          )}
         </div>
       </Section>
     </>
