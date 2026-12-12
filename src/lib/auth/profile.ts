@@ -12,6 +12,12 @@ export type Position = (typeof POSITIONS)[number];
 export const MOKJANGS = ["태국", "일본", "중동", "남미", "아프리카", "필리핀", "E.U."] as const;
 export type Mokjang = (typeof MOKJANGS)[number];
 
+/** 차량 등록 — 회원 한 명당 최대 대수 */
+export const MAX_VEHICLES = 3;
+/** 차량 번호판 (공백·하이픈 제거 후): 12가3456 / 123가4567 / 서울12가3456 */
+export const PLATE_RE = /^(?:[가-힣]{2})?\d{2,3}[가-힣]\d{4}$/;
+export const normalizePlate = (v: string) => v.replace(/[\s-]/g, "");
+
 export const GENDERS = [
   { value: "male", label: "남" },
   { value: "female", label: "여" },

@@ -1,7 +1,7 @@
 /**
  * 교회 기본 정보.
  * 자주 바뀌지 않는 정보는 여기서 관리합니다.
- * (설교·공지·주보·사진처럼 자주 바뀌는 콘텐츠는 src/lib/data 에서 관리하며,
+ * (설교·공지·사진처럼 자주 바뀌는 콘텐츠는 src/lib/data 에서 관리하며,
  *  추후 MongoDB + 관리자 페이지로 옮겨갑니다.)
  *
  * 출처: 2026년 12월 6일 주일 주보
@@ -130,7 +130,6 @@ export const navItems = [
     eyebrow: "News",
     children: [
       { href: "/news", label: "공지사항" },
-      { href: "/news/bulletins", label: "주보" },
       { href: "/news/gallery", label: "사진첩" },
     ],
   },

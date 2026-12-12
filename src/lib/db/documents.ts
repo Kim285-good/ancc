@@ -1,5 +1,5 @@
 import { ObjectId, type WithId } from "mongodb";
-import type { Album, Bulletin, Notice, Photo, Sermon } from "@/lib/types";
+import type { Album, Notice, Photo, Sermon } from "@/lib/types";
 
 /**
  * MongoDB 문서 형태와, 문서 → 화면용 타입 변환 함수.
@@ -11,13 +11,11 @@ type DocOf<T extends { id: string; date: string }> = Omit<T, "id" | "date"> & { 
 
 export type SermonDoc = DocOf<Sermon>;
 export type NoticeDoc = DocOf<Notice>;
-export type BulletinDoc = DocOf<Bulletin>;
 export type AlbumDoc = DocOf<Album>;
 
 export const collections = {
   sermons: "sermons",
   notices: "notices",
-  bulletins: "bulletins",
   albums: "albums",
 } as const;
 
@@ -53,13 +51,6 @@ export const toNotice = (d: WithId<NoticeDoc>): Notice => ({
   content: d.content,
   date: toDateString(d.date),
   ...(d.pinned && { pinned: true }),
-});
-
-export const toBulletin = (d: WithId<BulletinDoc>): Bulletin => ({
-  id: d._id.toHexString(),
-  title: d.title,
-  date: toDateString(d.date),
-  ...(d.fileUrl && { fileUrl: d.fileUrl }),
 });
 
 export const toAlbum = (d: WithId<AlbumDoc>): Album => ({

@@ -26,14 +26,6 @@ export type Notice = {
   pinned?: boolean;
 };
 
-/** collection: bulletins */
-export type Bulletin = {
-  id: string;
-  title: string;
-  date: string;
-  fileUrl?: string; // PDF 또는 이미지 경로
-};
-
 export type Photo = {
   src: string;
   alt: string;

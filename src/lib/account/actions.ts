@@ -1,9 +1,11 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { signIn, signOut, socialProviders, unstable_update, type SocialProviderId } from "@/auth";
 import { clearLinkIntent, setLinkIntent } from "@/lib/auth/link-intent";
 import { uploadProfilePhoto } from "@/lib/auth/photo";
+import { MAX_VEHICLES, normalizePlate, PLATE_RE } from "@/lib/auth/profile";
 import { requireUser } from "@/lib/auth/session";
 import { deleteUserTokens } from "@/lib/auth/tokens";
 import {
@@ -15,7 +17,11 @@ import {
   LastLoginMethodError,
   setPassword,
   unlinkAccount,
+  addVehicle,
+  removeVehicle,
   updateProfile,
+  VehicleDuplicateError,
+  VehicleLimitError,
 } from "@/lib/auth/users";
 import {
   validateNewPassword,
@@ -155,4 +161,41 @@ export async function deleteMyAccount(_prev: DeleteAccountState, form: FormData)
   if (doc.photo) await deleteImage(doc.photo.publicId);
   await clearLinkIntent();
   await signOut({ redirectTo: "/withdrawn" });
+}
+
+/* ───────────────────────── 내 차량 ───────────────────────── */
+
+export type VehicleState =
+  | { values?: { plate: string; model: string; color: string }; errors?: Partial<Record<"plate" | "model" | "color", string>>; message?: string; added?: boolean }
+  | undefined;
+
+export async function addMyVehicle(_prev: VehicleState, form: FormData): Promise<VehicleState> {
+  const me = await requireUser("/account");
+  const values = {
+    plate: String(form.get("plate") ?? "").trim(),
+    model: String(form.get("model") ?? "").trim(),
+    color: String(form.get("color") ?? "").trim(),
+  };
+  const plate = normalizePlate(values.plate);
+  const errors: NonNullable<VehicleState>["errors"] = {};
+  if (!PLATE_RE.test(plate)) errors.plate = "차량 번호를 확인해 주세요. 예: 12가3456, 123가4567";
+  if (values.model.length > 30) errors.model = "30자 이내로 입력해 주세요.";
+  if (values.color.length > 20) errors.color = "20자 이내로 입력해 주세요.";
+  if (Object.keys(errors).length > 0) return { values, errors };
+
+  try {
+    await addVehicle(me.id, { plate, ...(values.model && { model: values.model }), ...(values.color && { color: values.color }) }, MAX_VEHICLES);
+  } catch (err) {
+    if (err instanceof VehicleDuplicateError) return { values, errors: { plate: "이미 등록된 차량이거나, 등록할 수 있는 대수를 넘었습니다." } };
+    if (err instanceof VehicleLimitError) return { values, message: `차량은 최대 ${MAX_VEHICLES}대까지 등록할 수 있습니다.` };
+    throw err;
+  }
+  revalidatePath("/account");
+  return { added: true };
+}
+
+export async function removeMyVehicle(plate: string) {
+  const me = await requireUser("/account");
+  await removeVehicle(me.id, normalizePlate(plate));
+  revalidatePath("/account");
 }

@@ -78,8 +78,8 @@ export function HeroSlider({
         {/* 글자가 잘 보이도록 어둡게 */}
         <div className="absolute inset-0 -z-10 bg-black/40" />
 
-        {/* 가운데 정렬: 짧은 머리말 → 큰 제목 → 한 줄 부제 → 파란 pill 두 개 */}
-        <div className="flex h-full flex-col items-center justify-center px-6 pt-8 text-center">
+        {/* 왼쪽 정렬 (사진이 가려지지 않도록): 짧은 머리말 → 큰 제목 → 한 줄 부제 → 파란 pill 두 개 */}
+        <div className="flex h-full flex-col items-start justify-center px-8 pt-8 text-left md:px-14 lg:px-20">
           <p className="text-[17px] font-semibold text-white/80">{eyebrow}</p>
           <h1 className="mt-3 text-[34px] leading-[1.07] font-semibold tracking-[-0.01em] md:text-[56px]">
             {title}
@@ -89,7 +89,7 @@ export function HeroSlider({
               {verse}
             </p>
           )}
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <div className="mt-8 flex flex-wrap gap-3">
             <Link
               href="/worship"
               className="rounded-full bg-accent px-[22px] py-[11px] text-[17px] text-white hover:bg-accent-focus"

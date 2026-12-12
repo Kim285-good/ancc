@@ -3,9 +3,13 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
-  // 부설기관이 교회소개에서 별도 메뉴로 옮겨졌습니다.
+  // 옮기거나 없앤 페이지의 예전 주소
   async redirects() {
-    return [{ source: "/about/affiliates", destination: "/affiliates/kingskids", permanent: true }];
+    return [
+      { source: "/about/affiliates", destination: "/affiliates/kingskids", permanent: true },
+      // 주보 메뉴는 없앴습니다.
+      { source: "/news/bulletins", destination: "/news", permanent: true },
+    ];
   },
   partialPrefetching: true,
   images: {

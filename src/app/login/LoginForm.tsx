@@ -9,7 +9,7 @@ import { login } from "@/lib/auth/actions";
 /** 소셜 로그인 실패 시 /login?error=... 로 돌아올 때 보여줄 문구 */
 const errorMessages: Record<string, string> = {
   EmailInUse:
-    "이 이메일로 이미 가입된 계정이 있습니다. 이메일과 비밀번호로 로그인한 뒤 내 정보에서 소셜 계정을 연결할 수 있습니다.",
+    "이 이메일로 이미 가입된 계정이 있습니다. 이메일과 비밀번호로 로그인한 뒤 마이페이지에서 소셜 계정을 연결할 수 있습니다.",
   NoDatabase: "회원 기능을 사용하려면 데이터베이스 연결이 필요합니다. 관리자에게 문의해 주세요.",
   AccessDenied: "로그인이 취소되었거나 허용되지 않았습니다.",
   Configuration: "로그인 설정에 문제가 있습니다. 관리자에게 문의해 주세요.",

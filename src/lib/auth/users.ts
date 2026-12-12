@@ -25,6 +25,7 @@ export type UserDoc = {
   position?: Position; // 직분
   mokjang?: Mokjang; // 소속 목장 (가입·정보 수정 시 필수. 이 필드가 생기기 전 가입한 회원은 비어 있을 수 있음)
   photo?: UploadedImage; // 증명사진 (Cloudinary, 비공개)
+  vehicles?: Vehicle[]; // 등록 차량 (교회 주차 관리용, 최대 MAX_VEHICLES 대)
   passwordHash?: string;
   role: UserRole;
   accounts: SocialAccount[];
@@ -35,6 +36,9 @@ export type UserDoc = {
 };
 
 export type SocialAccount = { provider: string; providerAccountId: string };
+
+/** 등록 차량. plate 는 공백 없이 저장합니다. (예: 12가3456) */
+export type Vehicle = { plate: string; model?: string; color?: string; createdAt: Date };
 
 /** 세션(JWT)에 담는 정보. 비밀번호 해시 등은 넣지 않습니다. */
 export type SessionUser = { id: string; name: string; email?: string; role: UserRole; emailVerified: boolean };
@@ -47,6 +51,7 @@ async function users() {
     col.createIndex({ email: 1 }, { unique: true, partialFilterExpression: { email: { $type: "string" } } }),
     col.createIndex({ "accounts.provider": 1, "accounts.providerAccountId": 1 }),
     col.createIndex({ mokjang: 1 }), // 관리자 페이지의 목장별 조회
+    col.createIndex({ "vehicles.plate": 1 }), // 관리자 페이지의 차량 번호 검색
   ]).catch((err) => {
     indexesReady = undefined;
     throw err;
@@ -288,4 +293,33 @@ export async function deleteUser(id: string) {
   if (doc.role === "admin" && (await col.countDocuments({ role: "admin" })) <= 1) throw new LastAdminError();
   await col.deleteOne({ _id: doc._id });
   return doc;
+}
+
+/* ───────────────────────── 차량 ───────────────────────── */
+
+export class VehicleLimitError extends Error {}
+export class VehicleDuplicateError extends Error {}
+
+/** 내 차량 추가. 같은 번호는 한 번만, 최대 MAX_VEHICLES 대까지. */
+export async function addVehicle(id: string, vehicle: Omit<Vehicle, "createdAt">, max: number) {
+  const _id = toObjectId(id);
+  if (!_id) throw new Error("회원을 찾을 수 없습니다.");
+  const col = await users();
+  const doc = await col.findOne({ _id }, { projection: { vehicles: 1 } });
+  if (!doc) throw new Error("회원을 찾을 수 없습니다.");
+  const list = doc.vehicles ?? [];
+  if (list.some((v) => v.plate === vehicle.plate)) throw new VehicleDuplicateError();
+  if (list.length >= max) throw new VehicleLimitError();
+  // 동시에 두 번 눌러도 중복·초과되지 않도록 조건부로 추가합니다.
+  const r = await col.updateOne(
+    { _id, "vehicles.plate": { $ne: vehicle.plate }, [`vehicles.${max - 1}`]: { $exists: false } },
+    { $push: { vehicles: { ...vehicle, createdAt: new Date() } }, $set: { updatedAt: new Date() } },
+  );
+  if (r.modifiedCount === 0) throw new VehicleDuplicateError();
+}
+
+export async function removeVehicle(id: string, plate: string) {
+  const _id = toObjectId(id);
+  if (!_id) return;
+  await (await users()).updateOne({ _id }, { $pull: { vehicles: { plate } }, $set: { updatedAt: new Date() } });
 }

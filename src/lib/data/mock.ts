@@ -1,4 +1,4 @@
-import type { Album, Bulletin, Notice, Sermon } from "@/lib/types";
+import type { Album, Notice, Sermon } from "@/lib/types";
 
 /**
  * 예시 데이터. MongoDB 연결 전까지 사용합니다.
@@ -119,10 +119,6 @@ export const notices: Notice[] = [
     ].join("\n"),
     date: "2026-12-06",
   },
-];
-
-export const bulletins: Bulletin[] = [
-  { id: "665f1c000000000000000001", title: "제27권 48호 주보", date: "2026-12-06" },
 ];
 
 export const albums: Album[] = [

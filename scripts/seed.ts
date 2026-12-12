@@ -5,7 +5,7 @@
  *   npm run db:seed
  */
 import { MongoClient, ObjectId } from "mongodb";
-import { albums, bulletins, notices, sermons } from "../src/lib/data/mock.ts";
+import { albums, notices, sermons } from "../src/lib/data/mock.ts";
 
 const uri = process.env.MONGODB_URI;
 if (!uri) {
@@ -25,7 +25,7 @@ try {
   await client.connect();
   const db = client.db(process.env.MONGODB_DB || "ancc");
 
-  const data = { sermons, notices, bulletins, albums };
+  const data = { sermons, notices, albums };
   for (const [name, items] of Object.entries(data)) {
     const col = db.collection(name);
     const docs = items.map(toDoc);
@@ -38,7 +38,6 @@ try {
   await Promise.all([
     db.collection("sermons").createIndex({ date: -1 }),
     db.collection("notices").createIndex({ pinned: -1, date: -1 }),
-    db.collection("bulletins").createIndex({ date: -1 }),
     db.collection("albums").createIndex({ date: -1 }),
     // 상담 예약 (홈페이지에서 신청 → 관리자 페이지에서 처리). 인덱스를 만들면 컬렉션도 함께 생깁니다.
     db.collection("consultations").createIndex({ createdAt: -1 }),

@@ -14,7 +14,7 @@ export async function VerifyEmailBanner() {
       <p className="container-page py-2.5 text-sm text-amber-900">
         이메일 인증이 완료되지 않았습니다.{" "}
         <Link href="/account" className="font-semibold underline underline-offset-4">
-          내 정보에서 인증하기
+          마이페이지에서 인증하기
         </Link>
       </p>
     </div>

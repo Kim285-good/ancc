@@ -9,15 +9,17 @@ import { DeleteAccount } from "./DeleteAccount";
 import { LinkedAccounts } from "./LinkedAccounts";
 import { PasswordForm } from "./PasswordForm";
 import { ProfileForm } from "./ProfileForm";
+import { Vehicles } from "./Vehicles";
 import { VerifyEmailNotice } from "./VerifyEmailNotice";
+import { MAX_VEHICLES } from "@/lib/auth/profile";
 
-export const metadata: Metadata = { title: "내 정보" };
+export const metadata: Metadata = { title: "마이페이지" };
 
 export default function AccountPage({ searchParams }: PageProps<"/account">) {
   return (
     <div className="container-page py-16 md:py-24">
       <div className="mx-auto max-w-2xl">
-        <h1 className="text-3xl font-semibold tracking-tight">내 정보</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">마이페이지</h1>
         {/* 로그인 정보·쿼리를 읽으므로 요청 시점에 Suspense 안에서 렌더링합니다 */}
         <Suspense fallback={<div className="mt-10 h-[600px] rounded-2xl bg-surface" />}>
           <AccountContent searchParams={searchParams} />
@@ -77,6 +79,10 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
           }}
           currentPhotoUrl={doc.photo ? memberPhotoPath(me.id, doc.photo) : undefined}
         />
+      </Card>
+
+      <Card title="내 차량" description={`교회 주차 안내를 위해 타고 오시는 차량을 등록해 주세요. (최대 ${MAX_VEHICLES}대)`}>
+        <Vehicles vehicles={(doc.vehicles ?? []).map(({ plate, model, color }) => ({ plate, model, color }))} max={MAX_VEHICLES} />
       </Card>
 
       <Card

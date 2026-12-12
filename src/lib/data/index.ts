@@ -1,9 +1,9 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { collections, parseId, toAlbum, toBulletin, toNotice, toSermon } from "@/lib/db/documents";
-import type { AlbumDoc, BulletinDoc, NoticeDoc, SermonDoc } from "@/lib/db/documents";
+import { collections, parseId, toAlbum, toNotice, toSermon } from "@/lib/db/documents";
+import type { AlbumDoc, NoticeDoc, SermonDoc } from "@/lib/db/documents";
 import { getDb, isDbConfigured } from "@/lib/db/mongodb";
-import type { Album, Bulletin, Notice, Sermon } from "@/lib/types";
+import type { Album, Notice, Sermon } from "@/lib/types";
 import { site } from "@/config/site";
 import * as mock from "./mock";
 
@@ -21,7 +21,6 @@ import * as mock from "./mock";
 export const tags = {
   sermons: "sermons",
   notices: "notices",
-  bulletins: "bulletins",
   albums: "albums",
   settings: "settings",
 } as const;
@@ -96,25 +95,6 @@ export async function getNotice(id: string): Promise<Notice | null> {
   const db = await getDb();
   const doc = await db.collection<NoticeDoc>(collections.notices).findOne({ _id });
   return doc && toNotice(doc);
-}
-
-// ── 주보 ──────────────────────────────────────────────
-
-export async function getBulletins(limit?: number): Promise<Bulletin[]> {
-  "use cache";
-  cacheLife("hours");
-  cacheTag(tags.bulletins);
-
-  if (!isDbConfigured()) return [...mock.bulletins].sort(byDateDesc).slice(0, limit);
-
-  const db = await getDb();
-  const docs = await db
-    .collection<BulletinDoc>(collections.bulletins)
-    .find()
-    .sort({ date: -1, _id: -1 })
-    .limit(limit ?? 0)
-    .toArray();
-  return docs.map(toBulletin);
 }
 
 // ── 사진 ──────────────────────────────────────────────

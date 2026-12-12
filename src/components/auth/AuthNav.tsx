@@ -61,8 +61,9 @@ export async function AuthNav({ tone = "light" }: { tone?: keyof typeof tones })
 
   return (
     <div className="flex items-center gap-4 text-sm font-normal">
-      <Link href="/account" className="text-ink hover:underline underline-offset-4" title="내 정보">
-        {session.user.name}님
+      <span className="text-ink-80">{session.user.name}님</span>
+      <Link href="/account" className="rounded-full border border-accent px-4 py-1.5 text-accent hover:bg-accent-soft">
+        마이페이지
       </Link>
       <LogoutButton className="text-muted hover:text-ink" />
     </div>

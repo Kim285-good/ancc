@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { HeroSlider } from "@/components/HeroSlider";
 import { PhotoPlaceholder } from "@/components/ui";
 import { site, worship } from "@/config/site";
-import { getAlbums, getBulletins, getFeaturePhotos, getNotices, getSermons } from "@/lib/data";
+import { getAlbums, getFeaturePhotos, getNotices, getSermons } from "@/lib/data";
 import { formatDate, formatDateShort } from "@/lib/format";
 
 /**
@@ -17,15 +17,13 @@ import { formatDate, formatDateShort } from "@/lib/format";
  * 5. 예배 안내                      (어두운 타일)
  */
 export default async function HomePage() {
-  const [sermons, notices, bulletins, albums, slides] = await Promise.all([
+  const [sermons, notices, albums, slides] = await Promise.all([
     getSermons(4),
     getNotices(5),
-    getBulletins(1),
     getAlbums(3),
     getFeaturePhotos(),
   ]);
   const [latest, ...recentSermons] = sermons;
-  const bulletin = bulletins[0];
 
   return (
     <>
@@ -95,34 +93,23 @@ export default async function HomePage() {
       )}
 
       {/* 3. 이번 주 소식 */}
-      <Tile tone="parchment" title="이번 주 소식" tagline="주보와 공지사항을 확인하세요." href="/news" linkLabel="공지사항 전체보기">
-        <div className="grid gap-5 text-left md:grid-cols-[minmax(0,18rem)_1fr]">
-          <Link href="/news/bulletins" className="group flex flex-col justify-between gap-8 rounded-2xl border border-line bg-white p-6">
-            <div>
-              <p className="text-sm font-semibold text-muted">금주의 주보</p>
-              <p className="mt-2 text-[40px] leading-[1.1] font-semibold tabular-nums">{bulletin ? formatDateShort(bulletin.date).slice(5) : "—"}</p>
-              <p className="mt-2 text-muted">{bulletin?.title ?? "등록된 주보가 없습니다"}</p>
-            </div>
-            <p className="text-accent group-hover:underline">주보 보기 ›</p>
-          </Link>
-
-          <div className="rounded-2xl border border-line bg-white px-6 py-2">
-            {notices.length === 0 ? (
-              <p className="py-6 text-muted">등록된 소식이 없습니다.</p>
-            ) : (
-              <ul className="divide-y divide-line">
-                {notices.map((n) => (
-                  <li key={n.id}>
-                    <Link href={`/news/${n.id}`} className="group flex items-center gap-4 py-4">
-                      {n.pinned && <span className="shrink-0 text-sm font-semibold">중요</span>}
-                      <span className="min-w-0 flex-1 truncate group-hover:text-accent">{n.title}</span>
-                      <span className="shrink-0 text-sm text-muted tabular-nums">{formatDateShort(n.date)}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+      <Tile tone="parchment" title="이번 주 소식" tagline="교회 소식과 공지사항을 확인하세요." href="/news" linkLabel="공지사항 전체보기">
+        <div className="mx-auto max-w-3xl rounded-2xl border border-line bg-white px-6 py-2 text-left">
+          {notices.length === 0 ? (
+            <p className="py-6 text-muted">등록된 소식이 없습니다.</p>
+          ) : (
+            <ul className="divide-y divide-line">
+              {notices.map((n) => (
+                <li key={n.id}>
+                  <Link href={`/news/${n.id}`} className="group flex items-center gap-4 py-4">
+                    {n.pinned && <span className="shrink-0 text-sm font-semibold">중요</span>}
+                    <span className="min-w-0 flex-1 truncate group-hover:text-accent">{n.title}</span>
+                    <span className="shrink-0 text-sm text-muted tabular-nums">{formatDateShort(n.date)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </Tile>
 
