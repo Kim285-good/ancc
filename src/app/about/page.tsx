@@ -1,122 +1,122 @@
 import Image from "next/image";
 import type { Metadata } from "next";
-import { PageHero, Section } from "@/components/ui";
-import { affiliates, people, site } from "@/config/site";
+import type { ReactNode } from "react";
+import { FeatureBanner, SubHeading } from "@/components/ui";
+import { site } from "@/config/site";
+import { getFeaturePhotos } from "@/lib/data";
 
-export const metadata: Metadata = { title: "교회소개" };
+export const metadata: Metadata = { title: "교회 소개" };
+
+/** 주보의 교회 소개 문구에서 뽑은 다섯 가지 목적 (연한 색 → 진한 색) */
+const purposes: { title: string; desc: string; icon: ReactNode }[] = [
+  {
+    title: "예배",
+    desc: "모일 때마다 하나님의 임재를 경험합니다",
+    icon: <path d="M12 3v6M9 6h6M5 21V11l7-4 7 4v10M9 21v-5h6v5" />,
+  },
+  {
+    title: "기도",
+    desc: "말씀과 기도로 하나님 앞에 섭니다",
+    icon: <path d="M12 21c-3-2-6-5-6-9V5l3-2 3 4 3-4 3 2v7c0 4-3 7-6 9zM12 7v14" />,
+  },
+  {
+    title: "찬양",
+    desc: "구원의 기쁨을 찬양으로 올려드립니다",
+    icon: <path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />,
+  },
+  {
+    title: "가족 공동체",
+    desc: "삼대(3代)가 행복한 가족 공동체를 이룹니다",
+    icon: <path d="M7 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm10 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3 2.5-5 5-5s5 2 5 5m0 0c0-3 2.5-5 5-5s5 2 5 5" />,
+  },
+  {
+    title: "열방 선교",
+    desc: "모든 족속으로 제자를 삼아 그리스도의 몸을 세웁니다",
+    icon: <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z" />,
+  },
+];
+
+const tones = ["bg-accent/55", "bg-accent/70", "bg-accent/85", "bg-accent", "bg-ink"];
 
 const values = [
   { title: "하나님 중심", desc: "모일 때마다 예배와 기도, 찬양을 통해 하나님의 임재를 경험합니다." },
   { title: "성경 중심", desc: "순교정신과 개혁주의 신학 위에서 말씀에 삶을 세웁니다." },
-  { title: "교회 중심", desc: "삼대(3代)가 행복한 가족 공동체로 그리스도의 몸을 세워갑니다." },
+  { title: "교회 중심", desc: "그리스도의 몸 된 교회를 함께 세워가는 공동체입니다." },
 ];
 
-const history = [
-  { year: String(site.foundedYear), event: `${site.name} 설립 (${site.denomination} 교단)` },
-  { year: String(site.motto.year), event: `표어 “${site.motto.text}” (${site.motto.verse})` },
-];
+export default async function AboutPage() {
+  const [photo] = await getFeaturePhotos();
 
-export default function AboutPage() {
   return (
-    <>
-      <PageHero
-        eyebrow="About"
-        title="교회소개"
-        description={`${site.motto.year} 표어 “${site.motto.text}” (${site.motto.verse})`}
-      />
+    <div className="space-y-20">
+      <FeatureBanner
+        eyebrow="Our Vision"
+        image={photo}
+        title={
+          <>
+            열방을 가슴에 품고
+            <br />
+            그리스도의 몸을 세워가는 교회
+          </>
+        }
+      >
+        <p>{site.intro[0]}</p>
+        <p>{site.intro[1]}</p>
+      </FeatureBanner>
 
-      <Section id="greeting">
-        <div className="grid gap-10 md:grid-cols-[1fr_2fr]">
-          <div>
-            <h2 className="text-2xl font-bold">교회 소개</h2>
-            <Image src={site.logo} alt={`${site.name} 로고`} width={1134} height={567} className="mt-6 w-full max-w-xs" />
-          </div>
-          <div className="space-y-5 text-lg leading-relaxed">
+      <section>
+        <SubHeading>우리의 목적</SubHeading>
+        <ol className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:grid-cols-5">
+          {purposes.map((p, i) => (
+            <li key={p.title} className="flex flex-col items-center text-center">
+              <span
+                className={`flex size-28 flex-col items-center justify-center gap-2 rounded-full text-white shadow-lg shadow-accent/20 md:size-32 ${tones[i]}`}
+              >
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  {p.icon}
+                </svg>
+                <span className="w-14 border-t border-white/40" />
+                <span className="font-bold">{p.title}</span>
+              </span>
+              <p className="mt-4 max-w-[11rem] text-sm leading-relaxed text-muted">{p.desc}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="rounded-3xl bg-surface p-8 text-center md:p-12">
+        <p className="text-sm font-semibold tracking-[0.2em] text-accent uppercase">{site.motto.year} Motto</p>
+        <p className="mt-4 text-3xl font-bold tracking-tight md:text-4xl">“{site.motto.text}”</p>
+        <p className="mt-3 text-muted">{site.motto.verse}</p>
+      </section>
+
+      <section>
+        <SubHeading>우리가 추구하는 신앙</SubHeading>
+        <div className="mt-8 grid gap-4 sm:grid-cols-3">
+          {values.map((v, i) => (
+            <div key={v.title} className="rounded-2xl p-6 ring-1 ring-line">
+              <p className="text-sm font-semibold text-muted tabular-nums">{String(i + 1).padStart(2, "0")}</p>
+              <p className="mt-2 text-lg font-bold text-accent">{v.title}</p>
+              <p className="mt-2 text-muted">{v.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="grid items-center gap-10 md:grid-cols-[2fr_1fr]">
+        <div>
+          <SubHeading>{site.name}는</SubHeading>
+          <div className="mt-6 space-y-4 text-lg leading-relaxed">
             {site.intro.map((p) => (
               <p key={p}>{p}</p>
             ))}
-            <p className="pt-4 font-semibold">
-              {site.name} {site.pastor.title} {site.pastor.name}
-            </p>
           </div>
+          <p className="mt-8 font-semibold">
+            {site.name} {site.pastor.title} {site.pastor.name}
+          </p>
         </div>
-      </Section>
-
-      <Section className="bg-surface" id="vision">
-        <div className="grid gap-10 md:grid-cols-[1fr_2fr]">
-          <h2 className="text-2xl font-bold">비전</h2>
-          <div>
-            <p className="text-sm font-semibold text-accent">{site.motto.year} 표어</p>
-            <p className="mt-2 text-2xl leading-snug font-bold md:text-3xl">“{site.motto.text}”</p>
-            <p className="mt-2 text-muted">{site.motto.verse}</p>
-            <p className="mt-6 text-lg leading-relaxed">
-              열방을 가슴에 품고 모든 족속으로 제자를 삼아 그리스도의 몸을 세워가는 거룩한 공동체
-            </p>
-            <div className="mt-10 grid gap-4 sm:grid-cols-3">
-              {values.map((v) => (
-                <div key={v.title} className="rounded-2xl bg-white p-6">
-                  <p className="text-lg font-bold text-accent">{v.title}</p>
-                  <p className="mt-2 text-muted">{v.desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </Section>
-
-      <Section id="history">
-        <div className="grid gap-10 md:grid-cols-[1fr_2fr]">
-          <h2 className="text-2xl font-bold">연혁</h2>
-          <ol className="border-l border-line">
-            {history.map((h) => (
-              <li key={h.year} className="relative pb-8 pl-8 last:pb-0">
-                <span className="absolute top-2 -left-[5px] h-2.5 w-2.5 rounded-full bg-accent" />
-                <p className="font-bold">{h.year}</p>
-                <p className="mt-1 text-muted">{h.event}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </Section>
-
-      <Section className="bg-surface" id="people">
-        <div className="grid gap-10 md:grid-cols-[1fr_2fr]">
-          <h2 className="text-2xl font-bold">섬기는 분들</h2>
-          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-            {people.map((p) => (
-              <li key={p.role} className="rounded-2xl bg-white p-6 text-center">
-                <p className="text-sm text-muted">{p.role}</p>
-                <p className="mt-1 text-lg font-semibold">{p.names.join(" · ")}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </Section>
-
-      <Section id="affiliates">
-        <div className="grid gap-10 md:grid-cols-[1fr_2fr]">
-          <h2 className="text-2xl font-bold">부설기관</h2>
-          <ul className="grid gap-4">
-            {affiliates.map((a) => (
-              <li key={a.name} className="rounded-2xl border border-line p-6 md:p-8">
-                <p className="text-xl font-bold">{a.name}</p>
-                <p className="text-xs font-semibold tracking-[0.2em] text-muted uppercase">{a.nameEn}</p>
-                <p className="mt-4 font-semibold text-accent">{a.note}</p>
-                <p className="mt-1 text-muted">
-                  {a.phones.map((tel, i) => (
-                    <span key={tel}>
-                      {i > 0 && <span className="mx-2 text-line">|</span>}
-                      <a href={`tel:${tel}`} className="hover:text-ink">
-                        {tel}
-                      </a>
-                    </span>
-                  ))}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </Section>
-    </>
+        <Image src={site.logo} alt={`${site.name} 로고`} width={1134} height={567} className="w-full" />
+      </section>
+    </div>
   );
 }

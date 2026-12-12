@@ -1,12 +1,6 @@
-import { PageHero } from "@/components/ui";
-import { NewsTabs } from "./NewsTabs";
+import type { ReactNode } from "react";
+import { SubPageFrame } from "@/components/subpage/SubPageFrame";
 
-export default function NewsLayout({ children }: LayoutProps<"/news">) {
-  return (
-    <>
-      <PageHero eyebrow="News" title="교회소식" description="공지사항 · 주보 · 사진첩" />
-      <NewsTabs />
-      {children}
-    </>
-  );
+export default function Layout({ children }: { children: ReactNode }) {
+  return <SubPageFrame>{children}</SubPageFrame>;
 }

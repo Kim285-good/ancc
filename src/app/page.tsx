@@ -1,101 +1,104 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { HeroSlider } from "@/components/HeroSlider";
 import { PhotoPlaceholder } from "@/components/ui";
 import { site, worship } from "@/config/site";
-import { getAlbums, getBulletins, getNotices, getSermons } from "@/lib/data";
+import { getAlbums, getBulletins, getFeaturePhotos, getNotices, getSermons } from "@/lib/data";
 import { formatDate, formatDateShort } from "@/lib/format";
 
 /**
  * 홈 화면
- * 1. 주일 말씀        SUNDAY MESSAGE
+ * 0. 사진 슬라이드 + 표어
+ * 1. 주일 말씀        SUNDAY MESSAGE (설교가 있을 때)
  * 2. 바로가기         QUICK ACCESS
  * 3. 이번 주 소식     THIS WEEK
  * 4. 사진으로 보는 한 주 A WEEK IN PHOTOS
  * 5. 예배 안내        YOU ARE WELCOME
  */
 export default async function HomePage() {
-  const [sermons, notices, bulletins, albums] = await Promise.all([getSermons(4), getNotices(6), getBulletins(1), getAlbums(3)]);
+  const [sermons, notices, bulletins, albums, slides] = await Promise.all([
+    getSermons(4),
+    getNotices(6),
+    getBulletins(1),
+    getAlbums(3),
+    getFeaturePhotos(),
+  ]);
   const [latest, ...recentSermons] = sermons;
   const bulletin = bulletins[0];
 
+
   return (
     <>
+      {/* 0. 사진 슬라이드 + 표어 */}
+      <HeroSlider
+        slides={slides}
+        eyebrow={`${site.motto.year} · ${site.nameEn}`}
+        title={site.motto.text}
+        verse={site.motto.verse}
+      />
+
       {/* 1. 주일 말씀 */}
-      <section className="bg-ink text-white">
-        <div className="container-page py-14 md:py-20">
-          <Eyebrow tone="dark">{latest ? "Sunday Message" : site.nameEn}</Eyebrow>
-          {latest ? (
-            <div className="mt-6 grid items-center gap-8 lg:grid-cols-[3fr_2fr] lg:gap-14">
-              <Link href={`/sermons/${latest.id}`} className="group relative block aspect-video overflow-hidden rounded-2xl bg-white/5">
-                {latest.youtubeId ? (
-                  <Image
-                    src={`https://i.ytimg.com/vi/${latest.youtubeId}/hqdefault.jpg`}
-                    alt=""
-                    fill
-                    priority
-                    sizes="(min-width: 1024px) 60vw, 100vw"
-                    className="object-cover opacity-80 transition duration-300 group-hover:scale-[1.02] group-hover:opacity-100"
-                  />
-                ) : (
-                  <div className="absolute inset-0 bg-gradient-to-br from-accent to-ink" />
-                )}
-                <span className="absolute inset-0 flex items-center justify-center">
-                  <span className="flex size-16 items-center justify-center rounded-full bg-white/90 text-ink shadow-lg transition group-hover:scale-110 md:size-20">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                      <path d="M8 5.5v13l11-6.5z" />
-                    </svg>
-                  </span>
+      {latest && (
+        <section className="bg-ink text-white">
+          <div className="container-page py-14 md:py-20">
+            <Eyebrow tone="dark">Sunday Message</Eyebrow>
+          <div className="mt-6 grid items-center gap-8 lg:grid-cols-[3fr_2fr] lg:gap-14">
+            <Link href={`/sermons/${latest.id}`} className="group relative block aspect-video overflow-hidden rounded-2xl bg-white/5">
+              {latest.youtubeId ? (
+                <Image
+                  src={`https://i.ytimg.com/vi/${latest.youtubeId}/hqdefault.jpg`}
+                  alt=""
+                  fill
+                  sizes="(min-width: 1024px) 60vw, 100vw"
+                  className="object-cover opacity-80 transition duration-300 group-hover:scale-[1.02] group-hover:opacity-100"
+                />
+              ) : (
+                <div className="absolute inset-0 bg-gradient-to-br from-accent to-ink" />
+              )}
+              <span className="absolute inset-0 flex items-center justify-center">
+                <span className="flex size-16 items-center justify-center rounded-full bg-white/90 text-ink shadow-lg transition group-hover:scale-110 md:size-20">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                    <path d="M8 5.5v13l11-6.5z" />
+                  </svg>
                 </span>
-                <span className="sr-only">{latest.title} 설교 보기</span>
+              </span>
+              <span className="sr-only">{latest.title} 설교 보기</span>
+            </Link>
+
+            <div>
+              <p className="text-sm text-white/60">
+                {formatDate(latest.date)} · {latest.service}
+              </p>
+              <h2 className="mt-3 text-3xl leading-tight font-bold tracking-tight md:text-4xl">{latest.title}</h2>
+              <p className="mt-3 text-white/70">
+                {latest.scripture} <span className="mx-1 text-white/30">|</span> {latest.preacher}
+              </p>
+              {latest.summary && <p className="mt-5 line-clamp-3 leading-relaxed text-white/80">{latest.summary}</p>}
+              <Link
+                href={`/sermons/${latest.id}`}
+                className="mt-8 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-ink hover:bg-white/90"
+              >
+                말씀 듣기 →
               </Link>
 
-              <div>
-                <p className="text-sm text-white/60">
-                  {formatDate(latest.date)} · {latest.service}
-                </p>
-                <h1 className="mt-3 text-3xl leading-tight font-bold tracking-tight md:text-4xl">{latest.title}</h1>
-                <p className="mt-3 text-white/70">
-                  {latest.scripture} <span className="mx-1 text-white/30">|</span> {latest.preacher}
-                </p>
-                {latest.summary && <p className="mt-5 line-clamp-3 leading-relaxed text-white/80">{latest.summary}</p>}
-                <Link
-                  href={`/sermons/${latest.id}`}
-                  className="mt-8 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-ink hover:bg-white/90"
-                >
-                  말씀 듣기 →
-                </Link>
-
-                {recentSermons.length > 0 && (
-                  <ul className="mt-10 divide-y divide-white/10 border-t border-white/10">
-                    {recentSermons.map((s) => (
-                      <li key={s.id}>
-                        <Link href={`/sermons/${s.id}`} className="group flex items-baseline justify-between gap-4 py-3.5">
-                          <span className="truncate text-[15px] text-white/85 group-hover:text-white group-hover:underline">{s.title}</span>
-                          <span className="shrink-0 text-xs text-white/50">{formatDateShort(s.date)}</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
+              {recentSermons.length > 0 && (
+                <ul className="mt-10 divide-y divide-white/10 border-t border-white/10">
+                  {recentSermons.map((s) => (
+                    <li key={s.id}>
+                      <Link href={`/sermons/${s.id}`} className="group flex items-baseline justify-between gap-4 py-3.5">
+                        <span className="truncate text-[15px] text-white/85 group-hover:text-white group-hover:underline">{s.title}</span>
+                        <span className="shrink-0 text-xs text-white/50">{formatDateShort(s.date)}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
-          ) : (
-            // 아직 설교가 없을 때: 교회 소개
-            <div className="mt-6 py-8 md:py-16">
-              <h1 className="max-w-3xl text-4xl leading-tight font-bold tracking-tight md:text-6xl">{site.slogan}</h1>
-              <div className="mt-10 flex flex-wrap gap-3">
-                <Link href="/worship" className="rounded-full bg-white px-6 py-3 text-sm font-semibold text-ink hover:bg-white/90">
-                  예배 안내
-                </Link>
-                <Link href="/about" className="rounded-full border border-white/30 px-6 py-3 text-sm font-semibold hover:bg-white/10">
-                  교회 소개
-                </Link>
-              </div>
-            </div>
-          )}
-        </div>
-      </section>
+          </div>
+          </div>
+        </section>
+      )}
 
       {/* 2. 바로가기 */}
       <HomeSection
@@ -109,8 +112,8 @@ export default async function HomePage() {
             <h3 className="mt-2 text-2xl font-bold">처음 오셨나요?</h3>
             <ol className="mt-6 divide-y divide-white/15 border-t border-white/15">
               <NumberedLink n={1} href="/about" title="교회 소개" sub="교회 소개 · 비전 · 섬기는 분들" tone="dark" />
-              <NumberedLink n={2} href="/worship#schedule" title="예배 시간" sub="주일 · 주중" tone="dark" />
-              <NumberedLink n={3} href="/worship#location" title="오시는 길" sub="위치 · 교통 · 주차" tone="dark" />
+              <NumberedLink n={2} href="/worship" title="예배 시간" sub="주일 · 주중" tone="dark" />
+              <NumberedLink n={3} href="/worship/location" title="오시는 길" sub="위치 · 교통 · 주차" tone="dark" />
             </ol>
           </div>
           <div className="rounded-3xl border border-line p-8 md:p-10">
@@ -268,7 +271,7 @@ export default async function HomePage() {
               {site.contact.address} {site.contact.addressDetail}
             </p>
           </div>
-          <Link href="/worship#location" className="shrink-0 rounded-full bg-white px-6 py-3 text-sm font-semibold text-ink hover:bg-white/90">
+          <Link href="/worship/location" className="shrink-0 rounded-full bg-white px-6 py-3 text-sm font-semibold text-ink hover:bg-white/90">
             오시는 길 →
           </Link>
         </div>

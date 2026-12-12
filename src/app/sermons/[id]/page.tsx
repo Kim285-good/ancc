@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Section, YouTubeEmbed } from "@/components/ui";
+import { YouTubeEmbed } from "@/components/ui";
 import { getSermon, getSermons, staticIdParams } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 
@@ -19,15 +19,12 @@ export default async function SermonPage({ params }: PageProps<"/sermons/[id]">)
   if (!sermon) notFound();
 
   return (
-    <Section>
-      <div className="mx-auto max-w-3xl">
-        <Link href="/sermons" className="text-sm text-muted hover:text-ink">
-          ← 설교 목록
-        </Link>
-        <p className="mt-8 text-sm font-medium text-accent">
+    <article className="max-w-3xl">
+      <div>
+        <p className="text-sm font-medium text-accent">
           {formatDate(sermon.date)} · {sermon.service}
         </p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">{sermon.title}</h1>
+        <h2 className="mt-2 text-3xl font-bold tracking-tight">{sermon.title}</h2>
         <p className="mt-3 text-muted">
           {sermon.scripture} · {sermon.preacher}
         </p>
@@ -41,7 +38,10 @@ export default async function SermonPage({ params }: PageProps<"/sermons/[id]">)
             ))}
           </div>
         )}
+        <Link href="/sermons" className="mt-12 inline-block rounded-full px-5 py-2.5 text-sm font-medium ring-1 ring-line hover:ring-ink/30">
+          ← 설교 목록
+        </Link>
       </div>
-    </Section>
+    </article>
   );
 }

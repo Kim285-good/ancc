@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { PhotoPlaceholder, Section } from "@/components/ui";
+import { PhotoPlaceholder } from "@/components/ui";
 import { getAlbums } from "@/lib/data";
 import { formatDateShort } from "@/lib/format";
 
@@ -11,11 +11,11 @@ export default async function GalleryPage() {
   const albums = await getAlbums();
 
   return (
-    <Section>
+    <>
       {albums.length === 0 ? (
-        <p className="text-muted">등록된 사진이 없습니다.</p>
+        <p className="rounded-3xl bg-surface p-10 text-center text-muted">등록된 사진이 없습니다.</p>
       ) : (
-        <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
           {albums.map((a) => {
             const cover = a.photos[0];
             return (
@@ -44,6 +44,6 @@ export default async function GalleryPage() {
           })}
         </ul>
       )}
-    </Section>
+    </>
   );
 }

@@ -4,6 +4,7 @@ import { collections, parseId, toAlbum, toBulletin, toNotice, toSermon } from "@
 import type { AlbumDoc, BulletinDoc, NoticeDoc, SermonDoc } from "@/lib/db/documents";
 import { getDb, isDbConfigured } from "@/lib/db/mongodb";
 import type { Album, Bulletin, Notice, Sermon } from "@/lib/types";
+import { site } from "@/config/site";
 import * as mock from "./mock";
 
 /**
@@ -157,4 +158,16 @@ export async function getAlbum(id: string): Promise<Album | null> {
  */
 export function staticIdParams(items: { id: string }[]) {
   return items.length > 0 ? items.map(({ id }) => ({ id })) : [{ id: "000000000000000000000000" }];
+}
+
+// ── 배너 · 슬라이드 사진 ───────────────────────────────
+
+/**
+ * 홈 슬라이드와 하위 페이지 배너에 쓸 사진.
+ * 설정(site.heroSlides)에 넣은 사진 → 없으면 사진첩 최근 사진(사진첩마다 최대 2장, 총 5장)
+ */
+export async function getFeaturePhotos(): Promise<{ src: string; alt: string }[]> {
+  if (site.heroSlides.length > 0) return [...site.heroSlides];
+  const albums = await getAlbums(3);
+  return albums.flatMap((a) => a.photos.slice(0, 2).map((p) => ({ src: p.src, alt: p.alt || a.title }))).slice(0, 5);
 }

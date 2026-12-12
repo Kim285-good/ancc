@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Section } from "@/components/ui";
 import { getAlbum, getAlbums, staticIdParams } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 
@@ -20,11 +19,11 @@ export default async function AlbumPage({ params }: PageProps<"/news/gallery/[id
   if (!album) notFound();
 
   return (
-    <Section>
+    <div>
       <Link href="/news/gallery" className="text-sm text-muted hover:text-ink">
-        ← 사진첩
+        ← 사진첩 목록
       </Link>
-      <h1 className="mt-6 text-3xl font-bold tracking-tight">{album.title}</h1>
+      <h2 className="mt-4 text-3xl font-bold tracking-tight">{album.title}</h2>
       <p className="mt-2 text-muted">
         {formatDate(album.date)}
         {album.description && ` · ${album.description}`}
@@ -43,6 +42,6 @@ export default async function AlbumPage({ params }: PageProps<"/news/gallery/[id
           ))}
         </ul>
       )}
-    </Section>
+    </div>
   );
 }

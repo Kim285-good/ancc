@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -12,6 +13,45 @@ export function PageHero({ eyebrow, title, description }: { eyebrow: string; tit
       </div>
     </section>
   );
+}
+
+/**
+ * 하위 페이지 맨 위 어두운 배너 카드.
+ * image 가 있으면 오른쪽에 사진을 깔고 왼쪽으로 갈수록 어둡게 덮습니다.
+ */
+export function FeatureBanner({
+  eyebrow,
+  title,
+  children,
+  image,
+}: {
+  eyebrow: string;
+  title: ReactNode;
+  children?: ReactNode;
+  image?: { src: string; alt: string };
+}) {
+  return (
+    <section className="relative isolate overflow-hidden rounded-3xl bg-ink text-white shadow-xl shadow-ink/10">
+      {image ? (
+        <>
+          <Image src={image.src} alt={image.alt} fill sizes="(min-width: 1024px) 60vw, 100vw" className="-z-20 object-cover" />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/85 to-ink/20" />
+        </>
+      ) : (
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,var(--color-accent)_0%,transparent_60%)] opacity-70" />
+      )}
+      <div className="max-w-xl px-7 py-12 md:px-12 md:py-16">
+        <p className="text-xs font-semibold tracking-[0.25em] text-white/70 uppercase">{eyebrow}</p>
+        <h2 className="mt-4 text-3xl leading-tight font-bold tracking-tight md:text-4xl">{title}</h2>
+        {children && <div className="mt-6 space-y-1 leading-relaxed text-white/80">{children}</div>}
+      </div>
+    </section>
+  );
+}
+
+/** 하위 페이지 안의 소제목 */
+export function SubHeading({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <h2 className={`text-2xl font-bold tracking-tight ${className}`}>{children}</h2>;
 }
 
 /** 섹션 제목 + 우측 '더보기' 링크 */

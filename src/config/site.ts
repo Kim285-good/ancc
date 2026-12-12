@@ -58,8 +58,12 @@ export const site = {
   /** 로고 이미지 (public/ 폴더 기준 경로) */
   logo: "/logo.png",
 
-  /** 홈 화면 상단 배경 이미지 (public/ 폴더 기준 경로, 비워두면 단색 배경) */
-  heroImage: "",
+  /**
+   * 홈 화면 맨 위 슬라이드 사진 (public/ 폴더 기준 경로).
+   * 예: public/hero/1.jpg 에 사진을 넣고 { src: "/hero/1.jpg", alt: "주일 예배" }
+   * 비워두면 사진첩의 최근 사진을 대신 보여주고, 그것도 없으면 단색 배경이 나옵니다.
+   */
+  heroSlides: [] as { src: string; alt: string }[],
 } as const;
 
 /**
@@ -72,11 +76,10 @@ export const navItems = [
     label: "교회소개",
     eyebrow: "About",
     children: [
-      { href: "/about#greeting", label: "교회 소개" },
-      { href: "/about#vision", label: "비전" },
-      { href: "/about#history", label: "연혁" },
-      { href: "/about#people", label: "섬기는 분들" },
-      { href: "/about#affiliates", label: "부설기관" },
+      { href: "/about", label: "교회 소개" },
+      { href: "/about/history", label: "연혁" },
+      { href: "/about/people", label: "섬기는 분들" },
+      { href: "/about/affiliates", label: "부설기관" },
     ],
   },
   {
@@ -84,9 +87,9 @@ export const navItems = [
     label: "예배안내",
     eyebrow: "Worship",
     children: [
-      { href: "/worship#schedule", label: "예배 및 모임" },
-      { href: "/worship#offering", label: "온라인 헌금" },
-      { href: "/worship#location", label: "오시는 길" },
+      { href: "/worship", label: "예배 및 모임" },
+      { href: "/worship/offering", label: "온라인 헌금" },
+      { href: "/worship/location", label: "오시는 길" },
     ],
   },
   {
@@ -106,6 +109,19 @@ export const navItems = [
     ],
   },
 ] as const;
+
+export type NavSection = (typeof navItems)[number];
+
+/** 현재 주소에 해당하는 대메뉴와 하위 메뉴 (상세 페이지는 가장 가까운 하위 메뉴로) */
+export function findNav(pathname: string) {
+  const section = navItems.find((s) => pathname === s.href || pathname.startsWith(`${s.href}/`));
+  if (!section) return null;
+  const page =
+    [...section.children]
+      .sort((a, b) => b.href.length - a.href.length)
+      .find((c) => pathname === c.href || pathname.startsWith(`${c.href}/`)) ?? section.children[0];
+  return { section, page };
+}
 
 export type WorshipService = {
   name: string;
@@ -145,13 +161,43 @@ export const people: { role: string; names: string[] }[] = [
   { role: "은퇴장로", names: ["정태호", "김천수"] },
 ];
 
-/** 부설기관 */
+/**
+ * 부설기관
+ * 출처: 코람데오닷컴 기사 (2016.09.05 idxno=10077, 2018.10.12 idxno=13871,
+ *       2020.02.01 idxno=16358, 2020.11.05 idxno=18112) + 2026.12.6 주보
+ */
 export const affiliates = [
   {
-    name: "킹스키즈아카데미",
+    name: "열방킹스키즈아카데미",
     nameEn: "King's Kids Academy",
     note: "원아 상시모집",
     phones: ["010-4916-9377", "010-2448-5491"],
+    summary:
+      "열방교회가 다음세대를 말씀으로 양육하기 위해 세운 기독교 교육기관입니다. 성경을 바탕으로 한 쉐마교육 정신 위에서, 남들보다 뛰어난 아이가 아니라 성경 말씀대로 사는 아이로 키우는 것을 목표로 합니다.",
+    /** 아카데미에 속한 과정 */
+    programs: [
+      { name: "열방킹스키즈 어린이집", desc: "영유아 보육" },
+      { name: "킹스키즈 영어선교원", desc: "영어와 성경으로 배우는 유아 교육" },
+      { name: "열방쉐마초등학교", desc: "성경 중심의 기독 대안 초등 교육" },
+    ],
+    /** 교육의 특징 */
+    features: [
+      "등교 후 오전 시간은 성경읽기·암송, 영어성경 읽기·암송, 질문과 토론, 예배와 기도로 보냅니다.",
+      "부모가 신앙교육의 주체가 되고 교회와 학교가 함께 돕는 ‘신앙의 영적 생태계’를 지향합니다.",
+      "학부모도 정기적으로 교회에서 함께 교육을 받습니다.",
+      "미국 기독교학교 Three Rivers Christian School(TRCS), Canby Bible College(CBC)와 교류 협약(MOU)을 맺어 국제 교류의 토대를 마련했습니다.",
+    ],
+    quote: {
+      text: "남들보다 뛰어난 아이가 목적이 아니라 성경 말씀대로 사는 아이를 키우겠다는 사고의 전환이 바로 교육의 혁명이라고 생각합니다.",
+      by: "열방쉐마초등학교 김지자 교장",
+    },
+    history: [
+      { date: "2001.12.22", event: "방과 후 영어학교 개교" },
+      { date: "2009.03.06", event: "킹스키즈 영어선교원 개원" },
+      { date: "2012.04.01", event: "열방킹스키즈 어린이집 개원" },
+      { date: "2016.03.02", event: "열방쉐마초등학교 개교" },
+      { date: "2018.10", event: "미국 TRCS · CBC와 MOU 체결" },
+    ],
   },
 ];
 
