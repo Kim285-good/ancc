@@ -2,19 +2,20 @@ import type { Metadata } from "next";
 import { FeatureBanner, SubHeading } from "@/components/ui";
 import { affiliates } from "@/config/site";
 
-export const metadata: Metadata = { title: "부설기관" };
+export const metadata: Metadata = { title: "열방킹스키즈아카데미" };
 
-export default function AffiliatesPage() {
+export default function KingsKidsPage() {
   return (
     <div className="space-y-20">
-      {affiliates.map((a) => (
+      {affiliates.filter((a) => a.slug === "kingskids").map((a) => (
         <div key={a.name} className="space-y-16">
           <FeatureBanner
-            eyebrow={a.nameEn}
+            eyebrow={`${a.nameEn} · ${a.note}`}
             title={
               <>
-                {a.name}
-                <span className="mt-3 block w-fit rounded-full bg-white/15 px-4 py-1.5 text-sm font-semibold">{a.note}</span>
+                말씀으로
+                <br />
+                다음세대를 세웁니다
               </>
             }
           >

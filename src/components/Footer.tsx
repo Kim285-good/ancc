@@ -55,7 +55,7 @@ export function Footer({ linkOverrides }: { linkOverrides?: LinkOverrides }) {
           )}
         </div>
 
-        <nav aria-label="사이트맵" className="grid grid-cols-2 gap-x-12 gap-y-8 text-sm sm:grid-cols-4">
+        <nav aria-label="사이트맵" className="grid grid-cols-2 gap-x-12 gap-y-8 text-sm sm:grid-cols-3 lg:grid-cols-5">
           {navItems.map((item) => (
             <div key={item.href}>
               <NavLink overrides={linkOverrides} href={item.href} className="font-semibold text-ink hover:underline">

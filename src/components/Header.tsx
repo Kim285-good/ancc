@@ -104,7 +104,7 @@ export function Header({ auth, mobileAuth, linkOverrides }: { auth?: ReactNode; 
             megaOpen ? "visible opacity-100" : "invisible opacity-0"
           }`}
         >
-          <div className="container-page grid grid-cols-4 gap-8 py-10">
+          <div className="container-page grid grid-cols-5 gap-8 py-10">
             {navItems.map((item, i) => (
               <div key={item.href}>
                 <p className="text-sm font-semibold text-muted">

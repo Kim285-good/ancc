@@ -3,6 +3,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
+  // 부설기관이 교회소개에서 별도 메뉴로 옮겨졌습니다.
+  async redirects() {
+    return [{ source: "/about/affiliates", destination: "/affiliates/kingskids", permanent: true }];
+  },
   partialPrefetching: true,
   images: {
     // 관리자 페이지에서 올린 사진첩 사진 (Cloudinary)

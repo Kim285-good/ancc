@@ -40,6 +40,29 @@ export const site = {
   pastor: {
     name: "김대진",
     title: "담임목사",
+    photo: "/people/kim-daejin.jpg",
+    /**
+     * 담임목사 인사말 — 임시 문구입니다. (주보의 교회 소개 · 2026 표어 · 기도제목을 바탕으로 작성)
+     * 목사님께 확인받은 문구로 바꿔 주세요.
+     */
+    greetingTitle: "말씀이 이끄는 교회,\n예수로 충만한 공동체",
+    greeting: [
+      "열방교회 홈페이지를 찾아주신 여러분을 주님의 이름으로 환영합니다.",
+      "열방교회는 새천년과 함께 태동한 생명의 공동체입니다. 순교정신과 개혁주의 신학의 전통 위에 서서, 하나님 중심·성경 중심·교회 중심의 신앙을 지켜 가고자 합니다. 모일 때마다 예배와 기도, 찬양으로 하나님의 임재를 경험하고, 흩어져서는 삶의 자리에서 말씀대로 살아가는 성도가 되기를 소망합니다.",
+      "2026년 우리 교회의 표어는 “예수로 충만하네!”(엡 1:23)입니다. 교회는 만물 안에서 만물을 충만하게 하시는 분의 충만함입니다. 내 계산과 염려가 아니라 주님으로 채워질 때, 삼대(3代)가 함께 행복한 가족 공동체가 되고 다음세대가 하나님의 군대로 일어나며, 열방을 가슴에 품는 교회가 될 줄 믿습니다.",
+      "처음 오신 분도, 오랫동안 신앙생활을 해 오신 분도 이곳에서 주님을 만나고 함께 그리스도의 몸을 세워 가시기를 기도합니다.",
+    ],
+    /**
+     * 약력 — 공개 기사(코람데오닷컴 2020·2023·2024, 기독일보 2021)에서 확인한 내용. (2026.12 조사)
+     * 학위 수여 기관·연도, 안수, 이전 사역지, 위임 날짜는 확인하지 못했으니 목사님께 받아 추가하세요.
+     */
+    bio: [
+      { period: "학위", text: "설교학 박사 (Ph.D.)" },
+      { period: "현재", text: "대한예수교장로회(고신) 열방교회 제2대 담임목사" },
+      { period: "현재", text: "고려신학대학원 외래교수 (설교학)" },
+      { period: "현재", text: "코람데오닷컴 발행인 · 편집인" },
+      { period: "2023", text: "고신 서울남부노회 고시부장" },
+    ] as { period: string; text: string }[],
   },
 
   /** 온라인 헌금 계좌 */
@@ -63,7 +86,7 @@ export const site = {
    * 예: public/hero/1.jpg 에 사진을 넣고 { src: "/hero/1.jpg", alt: "주일 예배" }
    * 비워두면 사진첩의 최근 사진을 대신 보여주고, 그것도 없으면 단색 배경이 나옵니다.
    */
-  heroSlides: [] as { src: string; alt: string }[],
+  heroSlides: [{ src: "/hero/cover.jpg", alt: "열방교회 예배당 전경" }] as { src: string; alt: string }[],
 } as const;
 
 /**
@@ -77,9 +100,9 @@ export const navItems = [
     eyebrow: "About",
     children: [
       { href: "/about", label: "교회 소개" },
-      { href: "/about/history", label: "연혁" },
+      { href: "/about/pastor", label: "담임목사" },
       { href: "/about/people", label: "섬기는 분들" },
-      { href: "/about/affiliates", label: "부설기관" },
+      { href: "/about/history", label: "연혁" },
     ],
   },
   {
@@ -107,6 +130,12 @@ export const navItems = [
       { href: "/news/bulletins", label: "주보" },
       { href: "/news/gallery", label: "사진첩" },
     ],
+  },
+  {
+    href: "/affiliates",
+    label: "부설기관",
+    eyebrow: "Affiliates",
+    children: [{ href: "/affiliates/kingskids", label: "열방킹스키즈아카데미" }],
   },
 ] as const;
 
@@ -151,14 +180,32 @@ export const worship: { group: string; services: WorshipService[] }[] = [
   },
 ];
 
-/** 섬기는 분들 */
-export const people: { role: string; names: string[] }[] = [
-  { role: "담임목사", names: ["김대진"] },
-  { role: "원로목사", names: ["안병만"] },
-  { role: "은퇴목사", names: ["안광록"] },
-  { role: "전도사", names: ["박병민", "박지은"] },
-  { role: "시무장로", names: ["임광규", "양인병", "서정훈", "이길문"] },
-  { role: "은퇴장로", names: ["정태호", "김천수"] },
+/**
+ * 섬기는 분들 — 담임목사(site.pastor)는 /about/pastor 에 따로 소개합니다.
+ * photo: public/ 기준 3:4 증명사진 · summary: 한두 줄 소개 (주보·기사에서 확인된 내용)
+ */
+export const people: { group: "원로목사" | "교역자"; role: string; name: string; photo?: string; summary?: string }[] = [
+  {
+    group: "원로목사",
+    role: "원로목사",
+    name: "안병만",
+    photo: "/people/ahn-byungman.jpg",
+    summary:
+      "2000년 열방교회를 개척하여 다음세대 교육과 열방 선교의 터를 닦았습니다. 킹스키즈 영어선교원과 어린이집을 열고, 열방쉐마초등학교를 설립했습니다.",
+  },
+  {
+    group: "교역자",
+    role: "전도사",
+    name: "박지은",
+    photo: "/people/park-jieun.jpg",
+    summary: "주일찬양예배를 인도하고 말씀을 전합니다.",
+  },
+  {
+    group: "교역자",
+    role: "전도사",
+    name: "박병민",
+    photo: "/people/park-byungmin.jpg",
+  },
 ];
 
 /**
@@ -168,6 +215,7 @@ export const people: { role: string; names: string[] }[] = [
  */
 export const affiliates = [
   {
+    slug: "kingskids", // 주소: /affiliates/kingskids
     name: "열방킹스키즈아카데미",
     nameEn: "King's Kids Academy",
     note: "원아 상시모집",

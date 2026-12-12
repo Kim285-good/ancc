@@ -1,50 +1,46 @@
 import type { Metadata } from "next";
-import { SubHeading } from "@/components/ui";
-import { people, site } from "@/config/site";
+import Image from "next/image";
+import { people } from "@/config/site";
 
 export const metadata: Metadata = { title: "섬기는 분들" };
 
 const groups = [
-  { title: "교역자", roles: ["담임목사", "전도사"] },
-  { title: "장로", roles: ["시무장로"] },
-  { title: "원로 · 은퇴", roles: ["원로목사", "은퇴목사", "은퇴장로"] },
-];
+  { key: "원로목사", title: "원로목사", desc: "교회를 개척하고 오랜 시간 말씀으로 섬겨 오신 분" },
+  { key: "교역자", title: "교역자", desc: "예배와 교육, 성도의 신앙을 함께 돌보는 분들" },
+] as const;
 
 export default function PeoplePage() {
-  const pastor = site.pastor;
-
   return (
     <div className="space-y-16">
-      <section className="flex flex-col items-start gap-6 rounded-3xl bg-tile p-8 text-white md:flex-row md:items-center md:p-12">
-        <span className="flex size-24 shrink-0 items-center justify-center rounded-full bg-white/10 text-3xl font-semibold">
-          {pastor.name.slice(0, 1)}
-        </span>
-        <div>
-          <p className="text-sm font-semibold text-white/60">Senior Pastor</p>
-          <p className="mt-2 text-3xl font-semibold">
-            {pastor.name} <span className="text-xl font-normal text-white/70">{pastor.title}</span>
-          </p>
-          <p className="mt-2 text-white/70">{site.name}</p>
-        </div>
-      </section>
-
       {groups.map((g) => {
-        const list = people.filter((p) => g.roles.includes(p.role));
+        const list = people.filter((p) => p.group === g.key);
+        if (list.length === 0) return null;
         return (
-          <section key={g.title}>
-            <SubHeading>{g.title}</SubHeading>
-            <ul className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
-              {list.flatMap((p) =>
-                p.names.map((name) => (
-                  <li key={`${p.role}-${name}`} className="rounded-2xl p-6 text-center ring-1 ring-line">
-                    <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-surface text-lg font-semibold text-ink">
-                      {name.slice(0, 1)}
-                    </span>
-                    <p className="mt-4 text-lg font-semibold">{name}</p>
-                    <p className="text-sm text-muted">{p.role}</p>
-                  </li>
-                )),
-              )}
+          <section key={g.key}>
+            <h2 className="text-[28px] leading-[1.14] font-semibold">{g.title}</h2>
+            <p className="mt-2 text-muted">{g.desc}</p>
+
+            <ul className={`mt-6 grid gap-5 ${list.length > 1 ? "lg:grid-cols-2" : ""}`}>
+              {list.map((p) => (
+                <li key={p.name} className="flex gap-5 rounded-2xl bg-surface p-5 md:gap-7 md:p-7">
+                  <div className="relative aspect-[3/4] w-24 shrink-0 overflow-hidden rounded-xl bg-white sm:w-32 md:w-36">
+                    {p.photo ? (
+                      <Image src={p.photo} alt={`${p.name} ${p.role}`} fill sizes="9rem" className="object-cover object-top" />
+                    ) : (
+                      <span className="flex size-full items-center justify-center text-2xl font-semibold text-muted">{p.name.slice(0, 1)}</span>
+                    )}
+                  </div>
+
+                  <div className="flex min-w-0 flex-col justify-center">
+                    <p className="text-sm font-semibold text-muted">{p.role}</p>
+                    <p className="mt-1 text-[28px] leading-[1.14] font-semibold">
+                      {p.name}
+                      <span className="ml-1.5 text-[17px] font-normal text-muted">{p.role === "원로목사" ? "목사" : p.role}</span>
+                    </p>
+                    {p.summary && <p className="mt-3 leading-relaxed text-ink-80">{p.summary}</p>}
+                  </div>
+                </li>
+              ))}
             </ul>
           </section>
         );
