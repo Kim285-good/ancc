@@ -26,7 +26,25 @@ export type ConsultationDoc = {
 
 export type ConsultationInput = Omit<ConsultationDoc, "status" | "adminMemo" | "privacyAgreedAt" | "createdAt" | "updatedAt">;
 
-const consultations = async () => (await getDb()).collection<ConsultationDoc>("consultations");
+let indexesReady: Promise<unknown> | undefined;
+
+/**
+ * 컬렉션은 첫 신청이 저장될 때 자동으로 만들어집니다. (MongoDB 는 테이블을 미리 만들 필요가 없음)
+ * 인덱스는 처음 한 번만 만들고, 이미 있으면 그대로 둡니다.
+ */
+async function consultations() {
+  const col = (await getDb()).collection<ConsultationDoc>("consultations");
+  indexesReady ??= Promise.all([
+    col.createIndex({ createdAt: -1 }), // 관리자 목록 (최근 신청 순)
+    col.createIndex({ status: 1, createdAt: -1 }), // 관리자 상태별 탭
+    col.createIndex({ phone: 1, createdAt: -1 }), // 같은 연락처 중복 신청 확인
+  ]).catch((err) => {
+    indexesReady = undefined;
+    throw err;
+  });
+  await indexesReady;
+  return col;
+}
 
 export class DuplicateConsultationError extends Error {}
 

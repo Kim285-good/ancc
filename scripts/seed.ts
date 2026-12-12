@@ -40,6 +40,10 @@ try {
     db.collection("notices").createIndex({ pinned: -1, date: -1 }),
     db.collection("bulletins").createIndex({ date: -1 }),
     db.collection("albums").createIndex({ date: -1 }),
+    // 상담 예약 (홈페이지에서 신청 → 관리자 페이지에서 처리). 인덱스를 만들면 컬렉션도 함께 생깁니다.
+    db.collection("consultations").createIndex({ createdAt: -1 }),
+    db.collection("consultations").createIndex({ status: 1, createdAt: -1 }),
+    db.collection("consultations").createIndex({ phone: 1, createdAt: -1 }),
   ]);
   console.log("✓ 인덱스 생성 완료");
 } finally {

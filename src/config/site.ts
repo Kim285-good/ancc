@@ -86,7 +86,10 @@ export const site = {
    * 예: public/hero/1.jpg 에 사진을 넣고 { src: "/hero/1.jpg", alt: "주일 예배" }
    * 비워두면 사진첩의 최근 사진을 대신 보여주고, 그것도 없으면 단색 배경이 나옵니다.
    */
-  heroSlides: [{ src: "/hero/cover.jpg", alt: "열방교회 예배당 전경" }] as { src: string; alt: string }[],
+  heroSlides: [
+    { src: "/hero/cover.jpg", alt: "열방교회 예배당 전경" },
+    { src: "/hero/cover2.jpg", alt: "예배당에서 열린 찬양 공연" },
+  ] as { src: string; alt: string }[],
 } as const;
 
 /**
@@ -216,6 +219,14 @@ export const people: { group: "원로목사" | "교역자"; role: string; name: 
 export const affiliates = [
   {
     slug: "kingskids", // 주소: /affiliates/kingskids
+    /** 사진 (public/ 기준) — banner: 맨 위 배너 슬라이드 (자동으로 넘어감), class: '이렇게 가르칩니다' 옆 */
+    photos: {
+      banner: [
+        { src: "/affiliates/kingskids-2.jpg", alt: "운동장에서 손을 높이 든 킹스키즈 아이들" },
+        { src: "/affiliates/kingskids-5.jpg", alt: "여름 행사에서 단체티를 맞춰 입은 아이들과 선생님들" },
+      ],
+      class: { src: "/affiliates/kingskids-1.jpg", alt: "성경책을 펴고 수업을 듣는 킹스키즈 아이들" },
+    },
     name: "열방킹스키즈아카데미",
     nameEn: "King's Kids Academy",
     note: "원아 상시모집",
@@ -232,11 +243,24 @@ export const affiliates = [
     features: [
       "등교 후 오전 시간은 성경읽기·암송, 영어성경 읽기·암송, 질문과 토론, 예배와 기도로 보냅니다.",
       "부모가 신앙교육의 주체가 되고 교회와 학교가 함께 돕는 ‘신앙의 영적 생태계’를 지향합니다.",
-      "학부모도 정기적으로 교회에서 함께 교육을 받습니다.",
+      "학년별 또래 반으로 공부하되, 오전 성경 시간에는 여러 학년이 한 반이 되어 함께 배우고 토론합니다.",
       "미국 기독교학교 Three Rivers Christian School(TRCS), Canby Bible College(CBC)와 교류 협약(MOU)을 맺어 국제 교류의 토대를 마련했습니다.",
     ],
     /** 기관장 */
-    principal: { title: "교장", name: "유국희" },
+    principal: {
+      title: "교장",
+      name: "유국희",
+      churchRole: "권사",
+      photo: "/people/yoo-gukhee.jpg",
+      /** 교장 인사말 — 임시 문구입니다. (아카데미 소개·교육의 특징을 바탕으로 작성) 교장 선생님께 확인받은 문구로 바꿔 주세요. */
+      greetingTitle: "말씀 안에서 자라는 아이,\n함께 키우는 학교",
+      greeting: [
+        "열방킹스키즈아카데미를 찾아주신 부모님들을 진심으로 환영합니다.",
+        "우리 아카데미는 열방교회가 다음세대를 말씀으로 양육하기 위해 세운 기독교 교육기관입니다. 남들보다 앞서는 아이보다 성경 말씀대로 살아가는 아이로 자라도록, 하루의 첫 시간을 말씀과 기도로 시작합니다.",
+        "아이들은 성경을 읽고 외우며, 질문하고 토론하는 가운데 하나님을 알아 갑니다. 영어성경 읽기와 암송으로 세계를 품는 눈을 키우고, 친구들과 함께 예배하며 서로를 섬기는 법을 배웁니다.",
+        "신앙교육의 첫 번째 교사는 부모님입니다. 가정과 교회와 학교가 한마음으로 손잡을 때 아이들은 가장 건강하게 자랍니다. 부모님과 함께 아이 한 명 한 명을 소중히 키워 가겠습니다.",
+      ],
+    },
     /** 상담 예약에서 고르는 희망 시간대 */
     consultTimes: ["오전 10:00 – 12:00", "오후 1:00 – 3:00", "오후 3:00 – 5:00"],
     history: [

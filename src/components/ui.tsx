@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { BannerSlideshow } from "@/components/BannerSlideshow";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -18,26 +19,30 @@ export function PageHero({ eyebrow, title, description }: { eyebrow: string; tit
 /**
  * 하위 페이지 맨 위 배너 (어두운 타일).
  * image 가 있으면 사진 위에 글자가 읽히도록 균일하게 어둡게 덮습니다. (장식용 그라데이션 없음)
+ * images 로 2장 이상을 넘기면 사진이 자동으로 넘어갑니다.
  */
 export function FeatureBanner({
   eyebrow,
   title,
   children,
   image,
+  images,
 }: {
   eyebrow: string;
   title: ReactNode;
   children?: ReactNode;
   image?: { src: string; alt: string };
+  images?: { src: string; alt: string }[];
 }) {
+  const photos = images ?? (image ? [image] : []);
   return (
     <section className="relative isolate overflow-hidden rounded-2xl bg-tile text-white">
-      {image && (
-        <>
-          <Image src={image.src} alt={image.alt} fill sizes="(min-width: 1024px) 60vw, 100vw" className="-z-20 object-cover" />
-          <div className="absolute inset-0 -z-10 bg-black/55" />
-        </>
+      {photos.length > 1 ? (
+        <BannerSlideshow images={photos} />
+      ) : (
+        photos[0] && <Image src={photos[0].src} alt={photos[0].alt} fill sizes="(min-width: 1024px) 60vw, 100vw" className="-z-20 object-cover" />
       )}
+      {photos.length > 0 && <div className="absolute inset-0 -z-10 bg-black/55" />}
       <div className="max-w-2xl px-7 py-12 md:px-12 md:py-20">
         <p className="text-[17px] font-semibold text-white/70">{eyebrow}</p>
         <h2 className="mt-3 text-[32px] leading-[1.1] font-semibold md:text-[40px]">{title}</h2>
