@@ -42,14 +42,14 @@ export function HeroSlider({
     <section
       aria-roledescription="carousel"
       aria-label="교회 사진"
-      className="relative isolate h-[70vh] min-h-[28rem] max-h-[48rem] overflow-hidden bg-ink text-white"
+      className="relative isolate h-[70vh] min-h-[28rem] max-h-[48rem] overflow-hidden bg-tile text-white"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
       {count === 0 ? (
-        <div className="absolute inset-0 -z-10 bg-gradient-to-br from-accent to-ink" />
+        <div className="absolute inset-0 -z-10 bg-tile" />
       ) : (
         slides.map((s, i) => (
           <div
@@ -71,17 +71,18 @@ export function HeroSlider({
         ))
       )}
       {/* 글자가 잘 보이도록 어둡게 */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/70 via-black/35 to-black/20" />
+      <div className="absolute inset-0 -z-10 bg-black/40" />
 
-      <div className="container-page flex h-full flex-col justify-end pb-16 md:pb-24">
-        <p className="text-xs font-semibold tracking-[0.25em] text-white/70 uppercase">{eyebrow}</p>
-        <h1 className="mt-4 max-w-3xl text-4xl leading-tight font-bold tracking-tight drop-shadow md:text-6xl">“{title}”</h1>
-        {verse && <p className="mt-3 text-lg text-white/80">{verse}</p>}
-        <div className="mt-10 flex flex-wrap gap-3">
-          <Link href="/worship" className="rounded-full bg-white px-6 py-3 text-sm font-semibold text-ink hover:bg-white/90">
+      {/* 가운데 정렬: 짧은 머리말 → 큰 제목 → 한 줄 부제 → 파란 pill 두 개 */}
+      <div className="container-page flex h-full flex-col items-center justify-center pt-8 text-center">
+        <p className="text-[17px] font-semibold text-white/80">{eyebrow}</p>
+        <h1 className="mt-3 text-[34px] leading-[1.07] font-semibold tracking-[-0.01em] md:text-[56px]">{title}</h1>
+        {verse && <p className="mt-3 text-[21px] text-white/80 md:text-[28px] md:leading-[1.14]">{verse}</p>}
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Link href="/worship" className="rounded-full bg-accent px-[22px] py-[11px] text-[17px] text-white hover:bg-accent-focus">
             예배 안내
           </Link>
-          <Link href="/about" className="rounded-full border border-white/40 px-6 py-3 text-sm font-semibold backdrop-blur-sm hover:bg-white/10">
+          <Link href="/about" className="rounded-full border border-accent-on-dark px-[22px] py-[11px] text-[17px] text-accent-on-dark hover:bg-white/5">
             교회 소개
           </Link>
         </div>
@@ -89,7 +90,7 @@ export function HeroSlider({
 
       {count > 1 && (
         <div className="absolute inset-x-0 bottom-6 md:bottom-8">
-          <div className="container-page flex items-center justify-end gap-4">
+          <div className="container-page flex items-center justify-center gap-4 md:justify-end">
             <div className="flex gap-2">
               {slides.map((s, i) => (
                 <button
@@ -119,7 +120,7 @@ function ArrowButton({ label, onClick, d }: { label: string; onClick: () => void
       type="button"
       onClick={onClick}
       aria-label={label}
-      className="flex size-9 items-center justify-center rounded-full border border-white/30 text-white hover:bg-white/15"
+      className="flex size-11 items-center justify-center rounded-full bg-[#d2d2d7]/65 text-ink backdrop-blur-md hover:bg-[#d2d2d7]/85"
     >
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         <path d={d} />

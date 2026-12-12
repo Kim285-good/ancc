@@ -60,7 +60,7 @@ export function PhotoCropDialog({
         <p className="mt-0.5 text-sm text-muted">얼굴이 틀 가운데 오도록 사진을 움직이고 크기를 맞춰 주세요.</p>
       </div>
 
-      <div className="relative h-[min(60vh,420px)] bg-ink">
+      <div className="relative h-[min(60vh,420px)] bg-tile">
         <Cropper
           image={src}
           crop={crop}
@@ -102,7 +102,7 @@ export function PhotoCropDialog({
             type="button"
             onClick={confirm}
             disabled={!area || busy}
-            className="h-12 rounded-xl bg-ink text-base font-semibold text-white transition hover:bg-ink/90 disabled:opacity-60"
+            className="h-12 rounded-full bg-accent text-base font-semibold text-white transition hover:bg-accent-focus disabled:opacity-60"
           >
             {busy ? "자르는 중…" : "이 영역 사용"}
           </button>

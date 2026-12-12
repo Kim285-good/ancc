@@ -89,7 +89,7 @@ function SubmitButton({ danger, children }: { danger?: boolean; children: ReactN
       type="submit"
       disabled={pending}
       className={`h-11 rounded-xl text-sm font-semibold text-white transition disabled:opacity-60 ${
-        danger ? "bg-red-700 hover:bg-red-800" : "bg-ink hover:bg-ink/90"
+        danger ? "bg-red-700 hover:bg-red-800" : "bg-accent hover:bg-accent-focus"
       }`}
     >
       {pending ? "처리 중…" : children}

@@ -35,13 +35,13 @@ export default async function WorshipPage() {
             {group.services.map((s) => (
               <li key={s.name} className="flex items-center justify-between gap-4 rounded-2xl p-6 ring-1 ring-line">
                 <div>
-                  <p className="text-lg font-bold">{s.name}</p>
+                  <p className="text-lg font-semibold">{s.name}</p>
                   <p className="mt-1 text-sm text-muted">
                     {s.place}
                     {s.note && ` · ${s.note}`}
                   </p>
                 </div>
-                <p className="shrink-0 text-right font-bold text-accent tabular-nums">{s.time}</p>
+                <p className="shrink-0 text-right font-semibold tabular-nums">{s.time}</p>
               </li>
             ))}
           </ul>

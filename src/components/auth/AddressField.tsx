@@ -61,7 +61,7 @@ function fullAddress(data: PostcodeData) {
 }
 
 const inputClass = (error?: string) =>
-  `block h-12 w-full rounded-xl border bg-white px-4 text-base outline-none transition focus:border-ink focus:ring-2 focus:ring-ink/10 ${
+  `block h-12 w-full rounded-xl border bg-white px-4 text-base outline-none transition focus:border-accent-focus focus:ring-2 focus:ring-accent-focus/20 ${
     error ? "border-red-600" : "border-line"
   }`;
 
@@ -135,7 +135,7 @@ export function AddressField({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="h-12 shrink-0 rounded-xl bg-ink px-4 text-sm font-semibold text-white transition hover:bg-ink/90"
+          className="h-12 shrink-0 rounded-full bg-accent px-4 text-sm font-semibold text-white transition hover:bg-accent-focus"
         >
           우편번호 검색
         </button>

@@ -60,7 +60,7 @@ function ConfirmButton({ children }: { children: ReactNode }) {
     <button
       type="submit"
       disabled={pending}
-      className="h-11 rounded-xl bg-ink text-sm font-semibold text-white transition hover:bg-ink/90 disabled:opacity-60"
+      className="h-11 rounded-full bg-accent text-sm font-semibold text-white transition hover:bg-accent-focus disabled:opacity-60"
     >
       {pending ? "처리 중…" : children}
     </button>

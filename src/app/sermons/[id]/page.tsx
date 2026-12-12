@@ -21,10 +21,10 @@ export default async function SermonPage({ params }: PageProps<"/sermons/[id]">)
   return (
     <article className="max-w-3xl">
       <div>
-        <p className="text-sm font-medium text-accent">
+        <p className="text-sm text-muted">
           {formatDate(sermon.date)} · {sermon.service}
         </p>
-        <h2 className="mt-2 text-3xl font-bold tracking-tight">{sermon.title}</h2>
+        <h2 className="mt-2 text-3xl font-semibold tracking-tight">{sermon.title}</h2>
         <p className="mt-3 text-muted">
           {sermon.scripture} · {sermon.preacher}
         </p>
@@ -38,7 +38,7 @@ export default async function SermonPage({ params }: PageProps<"/sermons/[id]">)
             ))}
           </div>
         )}
-        <Link href="/sermons" className="mt-12 inline-block rounded-full px-5 py-2.5 text-sm font-medium ring-1 ring-line hover:ring-ink/30">
+        <Link href="/sermons" className="mt-12 inline-block rounded-full px-5 py-2.5 text-sm font-normal ring-1 ring-line hover:ring-ink/30">
           ← 설교 목록
         </Link>
       </div>

@@ -29,7 +29,7 @@ async function ResetContent({ searchParams }: { searchParams: PageProps<"/reset-
         </p>
         <Link
           href="/forgot-password"
-          className="flex h-12 w-full items-center justify-center rounded-xl bg-ink text-base font-semibold text-white"
+          className="flex h-12 w-full items-center justify-center rounded-full bg-accent text-base font-semibold text-white"
         >
           비밀번호 찾기 다시 하기
         </Link>

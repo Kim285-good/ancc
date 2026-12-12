@@ -23,7 +23,7 @@ export default async function AlbumPage({ params }: PageProps<"/news/gallery/[id
       <Link href="/news/gallery" className="text-sm text-muted hover:text-ink">
         ← 사진첩 목록
       </Link>
-      <h2 className="mt-4 text-3xl font-bold tracking-tight">{album.title}</h2>
+      <h2 className="mt-4 text-3xl font-semibold tracking-tight">{album.title}</h2>
       <p className="mt-2 text-muted">
         {formatDate(album.date)}
         {album.description && ` · ${album.description}`}

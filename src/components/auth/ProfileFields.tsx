@@ -216,7 +216,7 @@ function PositionField({ defaultValue, error }: { defaultValue?: string; error?:
         defaultValue={defaultValue ?? ""}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? "field-position-error" : undefined}
-        className={`mt-2 block h-12 w-full rounded-xl border bg-white px-4 text-base outline-none transition focus:border-ink focus:ring-2 focus:ring-ink/10 ${
+        className={`mt-2 block h-12 w-full rounded-xl border bg-white px-4 text-base outline-none transition focus:border-accent-focus focus:ring-2 focus:ring-accent-focus/20 ${
           error ? "border-red-600" : "border-line"
         }`}
       >

@@ -3,12 +3,17 @@ import Image from "next/image";
 import Link from "next/link";
 import { FeatureBanner } from "@/components/ui";
 import { site } from "@/config/site";
-import { getSermons } from "@/lib/data";
+import { redirect } from "next/navigation";
+import { getSermons, getSiteSettings } from "@/lib/data";
 import { formatDate, formatDateShort } from "@/lib/format";
 
 export const metadata: Metadata = { title: "설교 다시보기" };
 
 export default async function SermonsPage() {
+  // 관리자 페이지에서 설교 링크(유튜브 등)를 지정했으면 그 주소로 보냅니다.
+  const { sermonsUrl } = await getSiteSettings();
+  if (sermonsUrl) redirect(sermonsUrl);
+
   const sermons = await getSermons();
   const [latest, ...rest] = sermons;
 
@@ -33,16 +38,16 @@ export default async function SermonsPage() {
         <ul className="grid gap-6 sm:grid-cols-2">
           {rest.map((s) => (
             <li key={s.id}>
-              <Link href={`/sermons/${s.id}`} className="group block h-full overflow-hidden rounded-2xl ring-1 ring-line transition hover:shadow-md">
-                <div className="relative aspect-video bg-gradient-to-br from-accent to-ink">
+              <Link href={`/sermons/${s.id}`} className="group block h-full overflow-hidden rounded-2xl ring-1 ring-line transition">
+                <div className="relative aspect-video bg-tile">
                   {s.youtubeId && (
                     <Image src={`https://i.ytimg.com/vi/${s.youtubeId}/hqdefault.jpg`} alt="" fill sizes="(min-width: 640px) 40vw, 100vw" className="object-cover" />
                   )}
-                  <span className="absolute top-4 left-4 rounded-full bg-black/40 px-3 py-1 text-xs font-medium text-white backdrop-blur">{s.service}</span>
+                  <span className="absolute top-4 left-4 rounded-full bg-black/40 px-3 py-1 text-xs font-normal text-white backdrop-blur">{s.service}</span>
                 </div>
                 <div className="p-5">
                   <p className="text-sm text-muted tabular-nums">{formatDateShort(s.date)}</p>
-                  <p className="mt-1 line-clamp-2 text-lg font-bold group-hover:text-accent">{s.title}</p>
+                  <p className="mt-1 line-clamp-2 text-lg font-semibold group-hover:text-accent">{s.title}</p>
                   <p className="mt-2 text-sm text-muted">
                     {s.scripture} · {s.preacher}
                   </p>

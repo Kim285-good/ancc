@@ -15,14 +15,14 @@ export default function PeoplePage() {
 
   return (
     <div className="space-y-16">
-      <section className="flex flex-col items-start gap-6 rounded-3xl bg-ink p-8 text-white md:flex-row md:items-center md:p-12">
-        <span className="flex size-24 shrink-0 items-center justify-center rounded-full bg-white/10 text-3xl font-bold">
+      <section className="flex flex-col items-start gap-6 rounded-3xl bg-tile p-8 text-white md:flex-row md:items-center md:p-12">
+        <span className="flex size-24 shrink-0 items-center justify-center rounded-full bg-white/10 text-3xl font-semibold">
           {pastor.name.slice(0, 1)}
         </span>
         <div>
-          <p className="text-xs font-semibold tracking-[0.25em] text-white/60 uppercase">Senior Pastor</p>
-          <p className="mt-2 text-3xl font-bold">
-            {pastor.name} <span className="text-xl font-medium text-white/70">{pastor.title}</span>
+          <p className="text-sm font-semibold text-white/60">Senior Pastor</p>
+          <p className="mt-2 text-3xl font-semibold">
+            {pastor.name} <span className="text-xl font-normal text-white/70">{pastor.title}</span>
           </p>
           <p className="mt-2 text-white/70">{site.name}</p>
         </div>
@@ -37,7 +37,7 @@ export default function PeoplePage() {
               {list.flatMap((p) =>
                 p.names.map((name) => (
                   <li key={`${p.role}-${name}`} className="rounded-2xl p-6 text-center ring-1 ring-line">
-                    <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-accent-soft text-lg font-bold text-accent">
+                    <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-surface text-lg font-semibold text-ink">
                       {name.slice(0, 1)}
                     </span>
                     <p className="mt-4 text-lg font-semibold">{name}</p>

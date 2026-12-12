@@ -36,7 +36,8 @@ const purposes: { title: string; desc: string; icon: ReactNode }[] = [
   },
 ];
 
-const tones = ["bg-accent/55", "bg-accent/70", "bg-accent/85", "bg-accent", "bg-ink"];
+/** 밝은 회색 → 어두운 타일 (색이 아니라 명도로 단계를 표현) */
+const tones = ["bg-[#86868b]", "bg-[#6e6e73]", "bg-[#48484a]", "bg-tile-2", "bg-ink"];
 
 const values = [
   { title: "하나님 중심", desc: "모일 때마다 예배와 기도, 찬양을 통해 하나님의 임재를 경험합니다." },
@@ -70,13 +71,13 @@ export default async function AboutPage() {
           {purposes.map((p, i) => (
             <li key={p.title} className="flex flex-col items-center text-center">
               <span
-                className={`flex size-28 flex-col items-center justify-center gap-2 rounded-full text-white shadow-lg shadow-accent/20 md:size-32 ${tones[i]}`}
+                className={`flex size-28 flex-col items-center justify-center gap-2 rounded-full text-white   md:size-32 ${tones[i]}`}
               >
                 <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                   {p.icon}
                 </svg>
                 <span className="w-14 border-t border-white/40" />
-                <span className="font-bold">{p.title}</span>
+                <span className="font-semibold">{p.title}</span>
               </span>
               <p className="mt-4 max-w-[11rem] text-sm leading-relaxed text-muted">{p.desc}</p>
             </li>
@@ -85,8 +86,8 @@ export default async function AboutPage() {
       </section>
 
       <section className="rounded-3xl bg-surface p-8 text-center md:p-12">
-        <p className="text-sm font-semibold tracking-[0.2em] text-accent uppercase">{site.motto.year} Motto</p>
-        <p className="mt-4 text-3xl font-bold tracking-tight md:text-4xl">“{site.motto.text}”</p>
+        <p className="text-sm font-semibold text-muted">{site.motto.year} Motto</p>
+        <p className="mt-4 text-3xl font-semibold tracking-tight md:text-4xl">“{site.motto.text}”</p>
         <p className="mt-3 text-muted">{site.motto.verse}</p>
       </section>
 
@@ -96,7 +97,7 @@ export default async function AboutPage() {
           {values.map((v, i) => (
             <div key={v.title} className="rounded-2xl p-6 ring-1 ring-line">
               <p className="text-sm font-semibold text-muted tabular-nums">{String(i + 1).padStart(2, "0")}</p>
-              <p className="mt-2 text-lg font-bold text-accent">{v.title}</p>
+              <p className="mt-2 text-[21px] font-semibold">{v.title}</p>
               <p className="mt-2 text-muted">{v.desc}</p>
             </div>
           ))}

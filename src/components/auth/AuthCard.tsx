@@ -5,7 +5,7 @@ export function AuthCard({ title, description, children }: { title: string; desc
   return (
     <div className="container-page flex justify-center py-16 md:py-24">
       <div className="w-full max-w-md">
-        <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
         {description && <p className="mt-2 text-muted">{description}</p>}
         <div className="mt-10">{children}</div>
       </div>
@@ -44,7 +44,7 @@ export function Field({
         type={type}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        className={`mt-2 block h-12 w-full rounded-xl border bg-white px-4 text-base outline-none transition focus:border-ink focus:ring-2 focus:ring-ink/10 ${
+        className={`mt-2 block h-12 w-full rounded-xl border bg-white px-4 text-base outline-none transition focus:border-accent-focus focus:ring-2 focus:ring-accent-focus/20 ${
           error ? "border-red-600" : "border-line"
         }`}
         {...input}
@@ -78,7 +78,7 @@ export function SubmitButton({ pending, children }: { pending: boolean; children
     <button
       type="submit"
       disabled={pending}
-      className="h-12 w-full rounded-xl bg-ink text-base font-semibold text-white transition hover:bg-ink/90 disabled:opacity-60"
+      className="h-12 w-full rounded-full bg-accent text-base font-semibold text-white transition hover:bg-accent-focus disabled:opacity-60"
     >
       {pending ? "처리 중…" : children}
     </button>

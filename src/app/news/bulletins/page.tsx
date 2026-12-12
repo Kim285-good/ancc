@@ -12,14 +12,14 @@ export default async function BulletinsPage() {
 
   return (
     <div className="space-y-12">
-      <section className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-ink p-8 text-white md:flex-row md:items-end md:p-12">
+      <section className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-tile p-8 text-white md:flex-row md:items-end md:p-12">
         <div>
-          <p className="text-xs font-semibold tracking-[0.25em] text-white/60 uppercase">This Week</p>
-          <p className="mt-4 text-3xl font-bold tracking-tight">{latest.title}</p>
+          <p className="text-sm font-semibold text-white/60">This Week</p>
+          <p className="mt-4 text-3xl font-semibold tracking-tight">{latest.title}</p>
           <p className="mt-2 text-white/70">{formatDate(latest.date)}</p>
         </div>
         {latest.fileUrl ? (
-          <a href={latest.fileUrl} target="_blank" rel="noreferrer" className="shrink-0 rounded-full bg-white px-6 py-3 text-sm font-semibold text-ink hover:bg-white/90">
+          <a href={latest.fileUrl} target="_blank" rel="noreferrer" className="shrink-0 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-white hover:bg-accent-focus">
             주보 보기 ↗
           </a>
         ) : (
@@ -32,11 +32,11 @@ export default async function BulletinsPage() {
           {rest.map((b) => (
             <li key={b.id} className="flex items-center justify-between gap-4 py-4">
               <span className="min-w-0">
-                <span className="block truncate font-medium">{b.title}</span>
+                <span className="block truncate font-normal">{b.title}</span>
                 <span className="text-sm text-muted tabular-nums">{formatDateShort(b.date)}</span>
               </span>
               {b.fileUrl ? (
-                <a href={b.fileUrl} target="_blank" rel="noreferrer" className="shrink-0 rounded-full px-4 py-2 text-sm font-medium ring-1 ring-line hover:ring-ink/30">
+                <a href={b.fileUrl} target="_blank" rel="noreferrer" className="shrink-0 rounded-full px-4 py-2 text-sm font-normal ring-1 ring-line hover:ring-ink/30">
                   보기 ↗
                 </a>
               ) : (

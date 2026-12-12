@@ -8,18 +8,18 @@ import { getAlbums, getBulletins, getFeaturePhotos, getNotices, getSermons } fro
 import { formatDate, formatDateShort } from "@/lib/format";
 
 /**
- * 홈 화면
- * 0. 사진 슬라이드 + 표어
- * 1. 주일 말씀        SUNDAY MESSAGE (설교가 있을 때)
- * 2. 바로가기         QUICK ACCESS
- * 3. 이번 주 소식     THIS WEEK
- * 4. 사진으로 보는 한 주 A WEEK IN PHOTOS
- * 5. 예배 안내        YOU ARE WELCOME
+ * 홈 화면 (DESIGN-apple.md: 밝은 타일 ↔ 어두운 타일이 번갈아 나오고, 색이 바뀌는 것 자체가 구분선)
+ * 0. 사진 슬라이드 + 표어          (사진)
+ * 1. 처음 오셨나요?                 (흰색)
+ * 2. 주일 말씀 (설교가 있을 때)     (어두운 타일)
+ * 3. 이번 주 소식                   (파치먼트)
+ * 4. 사진첩                         (흰색)
+ * 5. 예배 안내                      (어두운 타일)
  */
 export default async function HomePage() {
   const [sermons, notices, bulletins, albums, slides] = await Promise.all([
     getSermons(4),
-    getNotices(6),
+    getNotices(5),
     getBulletins(1),
     getAlbums(3),
     getFeaturePhotos(),
@@ -27,37 +27,45 @@ export default async function HomePage() {
   const [latest, ...recentSermons] = sermons;
   const bulletin = bulletins[0];
 
-
   return (
     <>
-      {/* 0. 사진 슬라이드 + 표어 */}
-      <HeroSlider
-        slides={slides}
-        eyebrow={`${site.motto.year} · ${site.nameEn}`}
-        title={site.motto.text}
-        verse={site.motto.verse}
-      />
+      <HeroSlider slides={slides} eyebrow={`${site.motto.year} 표어`} title={site.motto.text} verse={site.motto.verse} />
 
-      {/* 1. 주일 말씀 */}
+      {/* 1. 처음 오셨나요? */}
+      <Tile title="처음 오셨나요?" tagline="열방교회에 오신 것을 환영합니다.">
+        <ul className="grid gap-5 sm:grid-cols-3">
+          {[
+            { href: "/about", title: "교회 소개", sub: "비전 · 연혁 · 섬기는 분들" },
+            { href: "/worship", title: "예배 시간", sub: `주일오전예배 ${worship[0].services[0].time.replace("주일 ", "")}` },
+            { href: "/worship/location", title: "오시는 길", sub: "용인시 수지구 신봉동" },
+          ].map((l) => (
+            <li key={l.href}>
+              <Link href={l.href} className="group block h-full rounded-2xl border border-line bg-white p-6 text-left">
+                <p className="text-[21px] font-semibold">{l.title}</p>
+                <p className="mt-1 text-muted">{l.sub}</p>
+                <p className="mt-6 text-accent group-hover:underline">자세히 보기 ›</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Tile>
+
+      {/* 2. 주일 말씀 */}
       {latest && (
-        <section className="bg-ink text-white">
-          <div className="container-page py-14 md:py-20">
-            <Eyebrow tone="dark">Sunday Message</Eyebrow>
-          <div className="mt-6 grid items-center gap-8 lg:grid-cols-[3fr_2fr] lg:gap-14">
-            <Link href={`/sermons/${latest.id}`} className="group relative block aspect-video overflow-hidden rounded-2xl bg-white/5">
-              {latest.youtubeId ? (
-                <Image
-                  src={`https://i.ytimg.com/vi/${latest.youtubeId}/hqdefault.jpg`}
-                  alt=""
-                  fill
-                  sizes="(min-width: 1024px) 60vw, 100vw"
-                  className="object-cover opacity-80 transition duration-300 group-hover:scale-[1.02] group-hover:opacity-100"
-                />
-              ) : (
-                <div className="absolute inset-0 bg-gradient-to-br from-accent to-ink" />
+        <Tile tone="dark" eyebrow="주일 말씀" title={latest.title} tagline={`${latest.scripture} · ${latest.preacher}`}>
+          <div className="mx-auto max-w-4xl">
+            <div className="flex justify-center gap-3">
+              <Pill href={`/sermons/${latest.id}`}>말씀 보기</Pill>
+              <Pill href="/sermons" variant="secondary" dark>
+                설교 다시보기
+              </Pill>
+            </div>
+            <Link href={`/sermons/${latest.id}`} className="group relative mt-12 block aspect-video overflow-hidden rounded-2xl bg-tile-2">
+              {latest.youtubeId && (
+                <Image src={`https://i.ytimg.com/vi/${latest.youtubeId}/hqdefault.jpg`} alt="" fill sizes="(min-width: 1024px) 56rem, 100vw" className="object-cover" />
               )}
               <span className="absolute inset-0 flex items-center justify-center">
-                <span className="flex size-16 items-center justify-center rounded-full bg-white/90 text-ink shadow-lg transition group-hover:scale-110 md:size-20">
+                <span className="flex size-16 items-center justify-center rounded-full bg-[#d2d2d7]/65 text-ink backdrop-blur-md transition group-hover:scale-105 md:size-20">
                   <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                     <path d="M8 5.5v13l11-6.5z" />
                   </svg>
@@ -65,118 +73,49 @@ export default async function HomePage() {
               </span>
               <span className="sr-only">{latest.title} 설교 보기</span>
             </Link>
-
-            <div>
-              <p className="text-sm text-white/60">
-                {formatDate(latest.date)} · {latest.service}
-              </p>
-              <h2 className="mt-3 text-3xl leading-tight font-bold tracking-tight md:text-4xl">{latest.title}</h2>
-              <p className="mt-3 text-white/70">
-                {latest.scripture} <span className="mx-1 text-white/30">|</span> {latest.preacher}
-              </p>
-              {latest.summary && <p className="mt-5 line-clamp-3 leading-relaxed text-white/80">{latest.summary}</p>}
-              <Link
-                href={`/sermons/${latest.id}`}
-                className="mt-8 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-ink hover:bg-white/90"
-              >
-                말씀 듣기 →
-              </Link>
-
-              {recentSermons.length > 0 && (
-                <ul className="mt-10 divide-y divide-white/10 border-t border-white/10">
-                  {recentSermons.map((s) => (
-                    <li key={s.id}>
-                      <Link href={`/sermons/${s.id}`} className="group flex items-baseline justify-between gap-4 py-3.5">
-                        <span className="truncate text-[15px] text-white/85 group-hover:text-white group-hover:underline">{s.title}</span>
-                        <span className="shrink-0 text-xs text-white/50">{formatDateShort(s.date)}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
+            <p className="mt-6 text-center text-sm text-white/60">
+              {formatDate(latest.date)} · {latest.service}
+            </p>
+            {recentSermons.length > 0 && (
+              <ul className="mt-10 grid gap-px overflow-hidden rounded-2xl bg-white/10 sm:grid-cols-3">
+                {recentSermons.map((s) => (
+                  <li key={s.id} className="bg-tile">
+                    <Link href={`/sermons/${s.id}`} className="group block h-full p-6">
+                      <p className="text-xs text-white/50">
+                        {formatDateShort(s.date)} · {s.service}
+                      </p>
+                      <p className="mt-2 line-clamp-2 font-semibold group-hover:text-accent-on-dark">{s.title}</p>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
-          </div>
-        </section>
+        </Tile>
       )}
 
-      {/* 2. 바로가기 */}
-      <HomeSection
-        eyebrow="Quick Access"
-        title="바로가기"
-        description="새가족 안내 · 자주 찾는 메뉴"
-      >
-        <div className="grid gap-6 lg:grid-cols-2">
-          <div className="rounded-3xl bg-accent p-8 text-white md:p-10">
-            <Eyebrow tone="dark">Welcome</Eyebrow>
-            <h3 className="mt-2 text-2xl font-bold">처음 오셨나요?</h3>
-            <ol className="mt-6 divide-y divide-white/15 border-t border-white/15">
-              <NumberedLink n={1} href="/about" title="교회 소개" sub="교회 소개 · 비전 · 섬기는 분들" tone="dark" />
-              <NumberedLink n={2} href="/worship" title="예배 시간" sub="주일 · 주중" tone="dark" />
-              <NumberedLink n={3} href="/worship/location" title="오시는 길" sub="위치 · 교통 · 주차" tone="dark" />
-            </ol>
-          </div>
-          <div className="rounded-3xl border border-line p-8 md:p-10">
-            <Eyebrow>Shortcuts</Eyebrow>
-            <h3 className="mt-2 text-2xl font-bold">자주 찾는 메뉴</h3>
-            <ul className="mt-6 grid gap-x-8 sm:grid-cols-2">
-              {[
-                { href: "/sermons", title: "설교 다시보기", sub: "주일 설교 영상" },
-                { href: "/news/bulletins", title: "주보", sub: "금주의 주보" },
-                { href: "/news", title: "공지사항", sub: "교회 알림" },
-                { href: "/news/gallery", title: "사진첩", sub: "예배 · 행사 사진" },
-                ...(site.links.youtube ? [{ href: site.links.youtube, title: "유튜브 채널", sub: "예배 영상", external: true }] : []),
-                ...(site.links.kakao ? [{ href: site.links.kakao, title: "카카오톡 채널", sub: "문의", external: true }] : []),
-              ].map((l) => (
-                <li key={l.href} className="border-b border-line">
-                  <ShortcutLink {...l} />
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </HomeSection>
-
       {/* 3. 이번 주 소식 */}
-      <HomeSection
-        className="bg-surface"
-        eyebrow="This Week"
-        title="이번 주 소식"
-        description="주보 · 공지사항"
-      >
-        <div className="grid gap-6 md:grid-cols-[minmax(0,17rem)_1fr]">
-          <Link href="/news/bulletins" className="group flex min-h-56 flex-col justify-between gap-8 rounded-3xl bg-white p-7 shadow-sm ring-1 ring-line transition hover:shadow-md md:min-h-80">
+      <Tile tone="parchment" title="이번 주 소식" tagline="주보와 공지사항을 확인하세요." href="/news" linkLabel="공지사항 전체보기">
+        <div className="grid gap-5 text-left md:grid-cols-[minmax(0,18rem)_1fr]">
+          <Link href="/news/bulletins" className="group flex flex-col justify-between gap-8 rounded-2xl border border-line bg-white p-6">
             <div>
-              <p className="text-xs font-semibold tracking-[0.2em] text-accent uppercase">Weekly Bulletin</p>
-              <p className="mt-3 text-xl font-bold">금주의 주보</p>
+              <p className="text-sm font-semibold text-muted">금주의 주보</p>
+              <p className="mt-2 text-[40px] leading-[1.1] font-semibold tabular-nums">{bulletin ? formatDateShort(bulletin.date).slice(5) : "—"}</p>
+              <p className="mt-2 text-muted">{bulletin?.title ?? "등록된 주보가 없습니다"}</p>
             </div>
-            <div>
-              <p className="text-4xl font-bold tracking-tight tabular-nums">{bulletin ? formatDateShort(bulletin.date).slice(5) : "—"}</p>
-              <p className="mt-1 text-sm text-muted">{bulletin?.title ?? "등록된 주보가 없습니다"}</p>
-              <p className="mt-6 text-sm font-semibold text-accent group-hover:underline">주보 보기 →</p>
-            </div>
+            <p className="text-accent group-hover:underline">주보 보기 ›</p>
           </Link>
 
-          <div className="rounded-3xl bg-white p-7 shadow-sm ring-1 ring-line md:p-8">
-            <div className="flex items-center justify-between">
-              <h3 className="text-xl font-bold">교회 소식</h3>
-              <Link href="/news" className="text-sm font-medium text-muted hover:text-ink">
-                전체보기 →
-              </Link>
-            </div>
+          <div className="rounded-2xl border border-line bg-white px-6 py-2">
             {notices.length === 0 ? (
-              <p className="mt-6 text-muted">등록된 소식이 없습니다.</p>
+              <p className="py-6 text-muted">등록된 소식이 없습니다.</p>
             ) : (
-              <ul className="mt-4 divide-y divide-line">
+              <ul className="divide-y divide-line">
                 {notices.map((n) => (
                   <li key={n.id}>
-                    <Link href={`/news/${n.id}`} className="group flex items-center gap-4 py-3.5">
-                      <span
-                        className={`w-12 shrink-0 text-xs font-semibold ${n.pinned ? "text-accent" : "text-muted"}`}
-                      >
-                        {n.pinned ? "중요" : "공지"}
-                      </span>
-                      <span className="min-w-0 flex-1 truncate font-medium group-hover:underline">{n.title}</span>
+                    <Link href={`/news/${n.id}`} className="group flex items-center gap-4 py-4">
+                      {n.pinned && <span className="shrink-0 text-sm font-semibold">중요</span>}
+                      <span className="min-w-0 flex-1 truncate group-hover:text-accent">{n.title}</span>
                       <span className="shrink-0 text-sm text-muted tabular-nums">{formatDateShort(n.date)}</span>
                     </Link>
                   </li>
@@ -185,188 +124,124 @@ export default async function HomePage() {
             )}
           </div>
         </div>
-      </HomeSection>
+      </Tile>
 
-      {/* 4. 사진으로 보는 한 주 */}
-      <HomeSection
-        eyebrow="A Week in Photos"
-        title="사진첩"
-        description="예배 · 모임 · 행사"
-        href="/news/gallery"
-      >
+      {/* 4. 사진첩 */}
+      <Tile title="사진첩" tagline="예배와 모임, 행사의 순간들." href="/news/gallery" linkLabel="사진첩 전체보기">
         {albums.length === 0 ? (
-          <p className="rounded-3xl bg-surface p-10 text-center text-muted">등록된 사진이 없습니다.</p>
+          <p className="rounded-2xl bg-surface p-10 text-muted">등록된 사진이 없습니다.</p>
         ) : (
-          <ul className={`grid gap-6 ${albums.length >= 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
-            {albums.map((a, idx) => {
+          <ul className="grid gap-5 text-left sm:grid-cols-2 lg:grid-cols-3">
+            {albums.map((a) => {
               const cover = a.photos[0];
-              // 3개일 때만 첫 사진첩을 크게 보여줍니다 (2개 이하면 같은 크기)
-              const i = albums.length >= 3 ? idx : 1;
               return (
-                <li key={a.id} className={i === 0 ? "md:col-span-2 md:row-span-2" : ""}>
-                  <Link href={`/news/gallery/${a.id}`} className="group relative block h-full min-h-60 overflow-hidden rounded-3xl">
-                    <div className={`relative ${i === 0 ? "aspect-[4/3] md:aspect-auto md:h-full" : "aspect-[4/3]"}`}>
+                <li key={a.id}>
+                  <Link href={`/news/gallery/${a.id}`} className="group block">
+                    <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-surface">
                       {cover ? (
-                        <Image
-                          src={cover.src}
-                          alt={cover.alt}
-                          fill
-                          sizes={i === 0 ? "(min-width: 768px) 66vw, 100vw" : "(min-width: 768px) 33vw, 100vw"}
-                          className="object-cover transition duration-500 group-hover:scale-105"
-                        />
+                        <Image src={cover.src} alt={cover.alt} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition duration-500 group-hover:scale-[1.03]" />
                       ) : (
                         <PhotoPlaceholder label={a.title} />
                       )}
                     </div>
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-6 pt-16 text-white">
-                      <p className="text-xs text-white/70">
-                        {formatDateShort(a.date)} · 사진 {a.photos.length}장
-                      </p>
-                      <p className={`mt-1 font-bold ${i === 0 ? "text-2xl" : "text-lg"}`}>{a.title}</p>
-                    </div>
+                    <p className="mt-4 text-[17px] font-semibold group-hover:text-accent">{a.title}</p>
+                    <p className="text-sm text-muted">
+                      {formatDateShort(a.date)} · 사진 {a.photos.length}장
+                    </p>
                   </Link>
                 </li>
               );
             })}
           </ul>
         )}
-      </HomeSection>
+      </Tile>
 
       {/* 5. 예배 안내 */}
-      <HomeSection
-        className="bg-surface"
-        eyebrow="You Are Welcome"
-        title="예배 안내"
-        description="예배 · 모임 · 오시는 길"
-        href="/worship"
-        linkLabel="예배 안내 자세히"
-      >
-        <div className="grid gap-6 lg:grid-cols-2">
-          {worship.map((group, gi) => (
-            <div key={group.group} className="rounded-3xl bg-white p-7 shadow-sm ring-1 ring-line md:p-8">
-              <p className="text-xs font-semibold tracking-[0.2em] text-accent uppercase">{gi === 0 ? "Worship" : "Groups"}</p>
-              <h3 className="mt-1 text-xl font-bold">{group.group}</h3>
-              <ol className="mt-5 divide-y divide-line border-t border-line">
-                {group.services.map((s, i) => (
+      <Tile tone="dark" title="예배 안내" tagline="모일 때마다 예배와 기도, 찬양으로." href="/worship" linkLabel="예배 안내 자세히">
+        <div className="grid gap-px overflow-hidden rounded-2xl bg-white/10 text-left lg:grid-cols-2">
+          {worship.map((group) => (
+            <div key={group.group} className="bg-tile p-6 md:p-8">
+              <h3 className="text-[21px] font-semibold">{group.group}</h3>
+              <ul className="mt-4 divide-y divide-white/10">
+                {group.services.map((s) => (
                   <li key={s.name} className="flex items-center gap-4 py-3.5">
-                    <span className="w-6 text-xs font-semibold text-muted tabular-nums">{String(i + 1).padStart(2, "0")}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold">{s.name}</span>
-                      <span className="block text-sm text-muted">
+                      <span className="block text-sm text-white/60">
                         {s.place}
                         {s.note && ` · ${s.note}`}
                       </span>
                     </span>
-                    <span className="shrink-0 font-bold tabular-nums">{s.time}</span>
+                    <span className="shrink-0 tabular-nums text-white/90">{s.time}</span>
                   </li>
                 ))}
-              </ol>
+              </ul>
             </div>
           ))}
         </div>
-        <div className="mt-6 flex flex-col items-start justify-between gap-4 rounded-3xl bg-ink p-7 text-white md:flex-row md:items-center md:p-8">
-          <div>
-            <p className="text-xs font-semibold tracking-[0.2em] text-white/60 uppercase">Location</p>
-            <p className="mt-1 text-lg font-semibold">
-              {site.contact.address} {site.contact.addressDetail}
-            </p>
+        <div className="mt-10">
+          <p className="text-white/80">
+            {site.contact.address} {site.contact.addressDetail}
+          </p>
+          <div className="mt-5 flex justify-center">
+            <Pill href="/worship/location">오시는 길</Pill>
           </div>
-          <Link href="/worship/location" className="shrink-0 rounded-full bg-white px-6 py-3 text-sm font-semibold text-ink hover:bg-white/90">
-            오시는 길 →
-          </Link>
         </div>
-      </HomeSection>
+      </Tile>
     </>
   );
 }
 
 // ── 홈 화면 전용 조각 ──────────────────────────────────
 
-function Eyebrow({ children, tone = "light" }: { children: ReactNode; tone?: "light" | "dark" }) {
-  return (
-    <p className={`text-xs font-semibold tracking-[0.25em] uppercase ${tone === "dark" ? "text-white/60" : "text-accent"}`}>
-      {children}
-    </p>
-  );
-}
-
-/** 영문 머리말 + 한글 제목 + 한 줄 설명 + (전체보기) */
-function HomeSection({
+/** 가장자리까지 꽉 찬 타일. 가운데 정렬: (머리말) → 제목 40px → 부제 → (전체보기 링크) → 내용 */
+function Tile({
+  tone = "light",
   eyebrow,
   title,
-  description,
+  tagline,
   href,
   linkLabel = "전체보기",
-  className = "",
   children,
 }: {
-  eyebrow: string;
+  tone?: "light" | "parchment" | "dark";
+  eyebrow?: string;
   title: string;
-  description?: string;
+  tagline?: string;
   href?: string;
   linkLabel?: string;
-  className?: string;
   children: ReactNode;
 }) {
+  const dark = tone === "dark";
+  const bg = { light: "bg-white", parchment: "bg-surface", dark: "bg-tile text-white" }[tone];
   return (
-    <section className={`py-16 md:py-24 ${className}`}>
-      <div className="container-page">
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <Eyebrow>{eyebrow}</Eyebrow>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight md:text-4xl">{title}</h2>
-            {description && <p className="mt-3 text-muted">{description}</p>}
-          </div>
-          {href && (
-            <Link href={href} className="shrink-0 text-sm font-semibold text-ink hover:text-accent">
-              {linkLabel} →
-            </Link>
-          )}
-        </div>
-        {children}
+    <section className={`py-12 md:py-20 ${bg}`}>
+      <div className="container-page text-center">
+        {eyebrow && <p className={`text-[17px] font-semibold ${dark ? "text-white/70" : "text-muted"}`}>{eyebrow}</p>}
+        <h2 className="mx-auto mt-2 max-w-3xl text-[32px] leading-[1.1] font-semibold md:text-[40px]">{title}</h2>
+        {tagline && <p className={`mt-3 text-[19px] md:text-[21px] ${dark ? "text-white/70" : "text-muted"}`}>{tagline}</p>}
+        {href && (
+          <Link href={href} className={`mt-4 inline-block hover:underline ${dark ? "text-accent-on-dark" : "text-accent"}`}>
+            {linkLabel} ›
+          </Link>
+        )}
+        <div className="mt-10 md:mt-12">{children}</div>
       </div>
     </section>
   );
 }
 
-function NumberedLink({ n, href, title, sub, tone }: { n: number; href: string; title: string; sub: string; tone: "light" | "dark" }) {
-  const muted = tone === "dark" ? "text-white/60" : "text-muted";
+/** 파란 pill 버튼 (기본) / 테두리만 있는 pill (보조) */
+function Pill({ href, children, variant = "primary", dark }: { href: string; children: ReactNode; variant?: "primary" | "secondary"; dark?: boolean }) {
+  const cls =
+    variant === "primary"
+      ? "bg-accent text-white hover:bg-accent-focus"
+      : dark
+        ? "border border-accent-on-dark text-accent-on-dark hover:bg-white/5"
+        : "border border-accent text-accent hover:bg-accent-soft";
   return (
-    <li>
-      <Link href={href} className="group flex items-center gap-5 py-4">
-        <span className={`text-sm font-semibold tabular-nums ${muted}`}>{String(n).padStart(2, "0")}</span>
-        <span className="flex-1">
-          <span className="block text-lg font-semibold group-hover:underline">{title}</span>
-          <span className={`block text-sm ${muted}`}>{sub}</span>
-        </span>
-        <span aria-hidden className="transition group-hover:translate-x-1">
-          →
-        </span>
-      </Link>
-    </li>
-  );
-}
-
-function ShortcutLink({ href, title, sub, external }: { href: string; title: string; sub: string; external?: boolean }) {
-  const content = (
-    <>
-      <span className="flex-1">
-        <span className="block font-semibold group-hover:text-accent">{title}</span>
-        <span className="block text-sm text-muted">{sub}</span>
-      </span>
-      <span aria-hidden className="text-muted transition group-hover:translate-x-0.5 group-hover:text-accent">
-        {external ? "↗" : "→"}
-      </span>
-    </>
-  );
-  const className = "group flex items-center gap-4 py-4";
-  return external ? (
-    <a href={href} target="_blank" rel="noreferrer" className={className}>
-      {content}
-    </a>
-  ) : (
-    <Link href={href} className={className}>
-      {content}
+    <Link href={href} className={`inline-block rounded-full px-[22px] py-[11px] text-[17px] ${cls}`}>
+      {children}
     </Link>
   );
 }

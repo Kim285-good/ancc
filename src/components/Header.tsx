@@ -4,15 +4,17 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { NavLink, type LinkOverrides } from "@/components/NavLink";
 import { navItems, site } from "@/config/site";
 
 /**
  * 상단 영역
  * - 주 메뉴: 데스크톱은 마우스를 올리거나 키보드로 들어가면 전체 메뉴가 펼쳐지고, 모바일은 전체 화면 메뉴
  *
+ * linkOverrides: 바깥 주소로 바꿀 메뉴 (관리자 설정의 설교 링크 등)
  * auth / mobileAuth: 로그인 상태 영역 (layout 에서 서버 컴포넌트로 넘겨받음. 데스크톱 메뉴줄 오른쪽용 / 모바일 메뉴용)
  */
-export function Header({ auth, mobileAuth }: { auth?: ReactNode; mobileAuth?: ReactNode }) {
+export function Header({ auth, mobileAuth, linkOverrides }: { auth?: ReactNode; mobileAuth?: ReactNode; linkOverrides?: LinkOverrides }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
@@ -39,7 +41,7 @@ export function Header({ auth, mobileAuth }: { auth?: ReactNode; mobileAuth?: Re
     <header className="sticky top-0 z-40">
       {/* 주 메뉴 */}
       <div
-        className="relative border-b border-line bg-white/95 backdrop-blur"
+        className="relative border-b border-black/5 bg-surface/80 backdrop-blur-xl backdrop-saturate-[1.8]"
         onMouseLeave={() => setMegaOpen(false)}
         onBlur={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget)) setMegaOpen(false);
@@ -48,7 +50,7 @@ export function Header({ auth, mobileAuth }: { auth?: ReactNode; mobileAuth?: Re
           if (e.key === "Escape") setMegaOpen(false);
         }}
       >
-        <div className="container-page flex h-16 items-center justify-between md:h-20">
+        <div className="container-page flex h-16 items-center justify-between">
           <Link href="/" className="flex items-center">
             <Image
               src="/logo-wordmark.png"
@@ -56,7 +58,7 @@ export function Header({ auth, mobileAuth }: { auth?: ReactNode; mobileAuth?: Re
               width={800}
               height={210}
               priority
-              className="h-9 w-auto md:h-11"
+              className="h-9 w-auto md:h-10"
             />
           </Link>
 
@@ -64,18 +66,17 @@ export function Header({ auth, mobileAuth }: { auth?: ReactNode; mobileAuth?: Re
             <ul className="flex h-full">
               {navItems.map((item) => (
                 <li key={item.href} className="h-full">
-                  <Link
+                  <NavLink overrides={linkOverrides}
                     href={item.href}
                     onMouseEnter={() => setMegaOpen(true)}
                     onFocus={() => setMegaOpen(true)}
                     aria-current={isActive(item.href) ? "page" : undefined}
-                    className={`relative flex h-full items-center px-5 text-[16px] font-semibold transition-colors lg:px-7 ${
-                      isActive(item.href) ? "text-accent" : "text-ink hover:text-accent"
+                    className={`flex h-full items-center px-4 text-[15px] transition-colors lg:px-6 ${
+                      isActive(item.href) ? "font-semibold text-ink" : "text-ink-80 hover:text-accent"
                     }`}
                   >
                     {item.label}
-                    {isActive(item.href) && <span className="absolute inset-x-5 bottom-0 h-0.5 bg-accent lg:inset-x-7" />}
-                  </Link>
+                  </NavLink>
                 </li>
               ))}
             </ul>
@@ -99,25 +100,25 @@ export function Header({ auth, mobileAuth }: { auth?: ReactNode; mobileAuth?: Re
 
         {/* 데스크톱 펼침 메뉴: 모든 메뉴의 하위 항목을 한 번에 보여줍니다 */}
         <div
-          className={`absolute inset-x-0 top-full hidden border-b border-line bg-white shadow-[0_24px_48px_-24px_rgba(0,0,0,0.18)] transition md:block ${
+          className={`absolute inset-x-0 top-full hidden border-b border-black/5 bg-surface/95 backdrop-blur-xl transition md:block ${
             megaOpen ? "visible opacity-100" : "invisible opacity-0"
           }`}
         >
           <div className="container-page grid grid-cols-4 gap-8 py-10">
             {navItems.map((item, i) => (
               <div key={item.href}>
-                <p className="text-xs font-semibold tracking-[0.2em] text-accent uppercase">
+                <p className="text-sm font-semibold text-muted">
                   {String(i + 1).padStart(2, "0")} · {item.eyebrow}
                 </p>
-                <Link href={item.href} className="mt-2 block text-lg font-bold hover:text-accent">
+                <NavLink overrides={linkOverrides} href={item.href} className="mt-2 block text-[21px] font-semibold hover:text-accent">
                   {item.label}
-                </Link>
-                <ul className="mt-5 space-y-2 border-t border-line pt-5">
+                </NavLink>
+                <ul className="mt-4 border-t border-line pt-3">
                   {item.children.map((c) => (
                     <li key={c.href}>
-                      <Link href={c.href} className="text-[15px] text-ink/80 hover:text-accent">
+                      <NavLink overrides={linkOverrides} href={c.href} className="text-[17px] leading-[2] text-ink-80 hover:text-accent">
                         {c.label}
-                      </Link>
+                      </NavLink>
                     </li>
                   ))}
                 </ul>
@@ -136,8 +137,8 @@ export function Header({ auth, mobileAuth }: { auth?: ReactNode; mobileAuth?: Re
                 <details className="group py-2" open={isActive(item.href)}>
                   <summary className="flex cursor-pointer list-none items-center justify-between py-3">
                     <span className="flex items-baseline gap-3">
-                      <span className="text-xs font-semibold text-accent">{String(i + 1).padStart(2, "0")}</span>
-                      <span className="text-lg font-bold">{item.label}</span>
+                      <span className="text-xs font-semibold text-muted">{String(i + 1).padStart(2, "0")}</span>
+                      <span className="text-lg font-semibold">{item.label}</span>
                     </span>
                     <span aria-hidden className="text-2xl leading-none text-muted transition group-open:rotate-45">
                       +
@@ -146,9 +147,9 @@ export function Header({ auth, mobileAuth }: { auth?: ReactNode; mobileAuth?: Re
                   <ul className="mb-3 space-y-1 rounded-xl bg-surface p-3">
                     {item.children.map((c) => (
                       <li key={c.href}>
-                        <Link href={c.href} onClick={() => setMobileOpen(false)} className="block rounded-lg px-3 py-2 text-[15px]">
+                        <NavLink overrides={linkOverrides} href={c.href} onClick={() => setMobileOpen(false)} className="block rounded-lg px-3 py-2 text-[15px]">
                           {c.label}
-                        </Link>
+                        </NavLink>
                       </li>
                     ))}
                   </ul>

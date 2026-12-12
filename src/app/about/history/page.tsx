@@ -24,8 +24,8 @@ export default function HistoryPage() {
       <ol className="relative ml-2 border-l-2 border-line">
         {history.map((h) => (
           <li key={h.year} className="relative pb-12 pl-10 last:pb-0">
-            <span className="absolute top-1.5 -left-[9px] size-4 rounded-full border-4 border-white bg-accent ring-1 ring-accent" />
-            <p className="text-2xl font-bold tracking-tight text-accent tabular-nums">{h.year}</p>
+            <span className="absolute top-1.5 -left-[9px] size-4 rounded-full border-4 border-white bg-ink ring-1 ring-ink" />
+            <p className="text-[28px] font-semibold tabular-nums">{h.year}</p>
             <ul className="mt-3 space-y-1.5">
               {h.events.map((e) => (
                 <li key={e} className="text-lg">

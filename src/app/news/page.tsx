@@ -18,9 +18,9 @@ export default async function NoticesPage() {
         <ul className="grid gap-4 md:grid-cols-2">
           {pinned.map((n) => (
             <li key={n.id}>
-              <Link href={`/news/${n.id}`} className="group flex h-full flex-col rounded-2xl bg-ink p-6 text-white transition hover:shadow-lg md:p-7">
+              <Link href={`/news/${n.id}`} className="group flex h-full flex-col rounded-2xl bg-tile p-6 text-white transition md:p-7">
                 <span className="w-fit rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">중요</span>
-                <span className="mt-4 text-lg font-bold group-hover:underline">{n.title}</span>
+                <span className="mt-4 text-lg font-semibold group-hover:underline">{n.title}</span>
                 <span className="mt-2 line-clamp-2 text-sm text-white/70">{n.content}</span>
                 <span className="mt-auto pt-5 text-xs text-white/50 tabular-nums">{formatDateShort(n.date)}</span>
               </Link>
@@ -37,10 +37,10 @@ export default async function NoticesPage() {
           {[...pinned, ...others].map((n, i) => (
             <li key={n.id}>
               <Link href={`/news/${n.id}`} className="group flex items-center gap-4 py-4 md:gap-6">
-                <span className={`w-10 shrink-0 text-center text-sm font-semibold ${n.pinned ? "text-accent" : "text-muted tabular-nums"}`}>
+                <span className={`w-10 shrink-0 text-center text-sm font-semibold ${n.pinned ? "text-ink" : "text-muted tabular-nums"}`}>
                   {n.pinned ? "공지" : notices.length - i}
                 </span>
-                <span className="min-w-0 flex-1 truncate font-medium group-hover:text-accent">{n.title}</span>
+                <span className="min-w-0 flex-1 truncate font-normal group-hover:text-accent">{n.title}</span>
                 <span className="shrink-0 text-sm text-muted tabular-nums">{formatDateShort(n.date)}</span>
               </Link>
             </li>

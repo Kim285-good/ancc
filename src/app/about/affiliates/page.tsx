@@ -27,7 +27,7 @@ export default function AffiliatesPage() {
               {a.programs.map((p, i) => (
                 <li key={p.name} className="rounded-2xl p-6 ring-1 ring-line">
                   <p className="text-sm font-semibold text-muted tabular-nums">{String(i + 1).padStart(2, "0")}</p>
-                  <p className="mt-2 text-lg font-bold text-accent">{p.name}</p>
+                  <p className="mt-2 text-[21px] font-semibold">{p.name}</p>
                   <p className="mt-1 text-muted">{p.desc}</p>
                 </li>
               ))}
@@ -39,7 +39,7 @@ export default function AffiliatesPage() {
             <ul className="mt-6 grid gap-4 md:grid-cols-2">
               {a.features.map((f) => (
                 <li key={f} className="flex gap-3 rounded-2xl bg-surface p-6 leading-relaxed">
-                  <span className="mt-2 size-1.5 shrink-0 rounded-full bg-accent" />
+                  <span className="mt-2 size-1.5 shrink-0 rounded-full bg-ink-80" />
                   {f}
                 </li>
               ))}
@@ -56,21 +56,21 @@ export default function AffiliatesPage() {
             <ol className="mt-6 divide-y divide-line border-y border-line">
               {a.history.map((h) => (
                 <li key={h.date} className="flex gap-6 py-4">
-                  <span className="w-24 shrink-0 font-semibold text-accent tabular-nums">{h.date}</span>
+                  <span className="w-24 shrink-0 font-semibold tabular-nums">{h.date}</span>
                   <span>{h.event}</span>
                 </li>
               ))}
             </ol>
           </section>
 
-          <section className="flex flex-col items-start justify-between gap-4 rounded-3xl bg-ink p-8 text-white md:flex-row md:items-center">
+          <section className="flex flex-col items-start justify-between gap-4 rounded-3xl bg-tile p-8 text-white md:flex-row md:items-center">
             <div>
-              <p className="text-xs font-semibold tracking-[0.25em] text-white/60 uppercase">Contact</p>
+              <p className="text-sm font-semibold text-white/60">Contact</p>
               <p className="mt-1 text-lg font-semibold">입학 · 상담 문의</p>
             </div>
             <div className="flex flex-wrap gap-2">
               {a.phones.map((tel) => (
-                <a key={tel} href={`tel:${tel}`} className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-ink tabular-nums hover:bg-white/90">
+                <a key={tel} href={`tel:${tel}`} className="rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-white tabular-nums hover:bg-accent-focus">
                   {tel}
                 </a>
               ))}

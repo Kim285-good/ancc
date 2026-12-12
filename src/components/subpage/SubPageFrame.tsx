@@ -23,10 +23,8 @@ export function SubPageFrame({ children }: { children: ReactNode }) {
 
       <div className="min-w-0">
         <Breadcrumb sectionHref={section.href} pageHref={page.href} />
-        <h1 className="mt-6 text-3xl font-bold tracking-tight md:text-4xl">{page.label}</h1>
-        <div className="relative mt-6 mb-10 h-px bg-line md:mb-12">
-          <span className="absolute top-0 left-0 h-0.5 w-12 -translate-y-px bg-accent" />
-        </div>
+        <h1 className="mt-8 text-[34px] leading-[1.1] font-semibold md:text-[40px]">{page.label}</h1>
+        <div className="mt-6 mb-10 h-px bg-line md:mb-12" />
         {children}
       </div>
     </div>
@@ -51,9 +49,9 @@ function SectionSidebar({ pathname, sectionHref }: { pathname: string; sectionHr
   return (
     <aside className="hidden lg:block">
       <div className="sticky top-28 space-y-5">
-        <div className="rounded-2xl bg-gradient-to-br from-surface to-accent-soft p-6 ring-1 ring-line">
-          <p className="text-[11px] font-semibold tracking-[0.2em] text-accent uppercase">Section Menu</p>
-          <p className="mt-2 text-2xl font-bold tracking-tight">{current.label}</p>
+        <div className="rounded-2xl bg-surface p-6">
+          <p className="text-sm font-semibold text-muted">Section Menu</p>
+          <p className="mt-2 text-2xl font-semibold tracking-tight">{current.label}</p>
         </div>
 
         <nav aria-label="섹션 메뉴" className="overflow-hidden rounded-2xl ring-1 ring-line">
@@ -67,15 +65,15 @@ function SectionSidebar({ pathname, sectionHref }: { pathname: string; sectionHr
                     type="button"
                     onClick={() => setOpen(expanded ? "" : s.href)}
                     aria-expanded={expanded}
-                    className={`flex w-full items-center justify-between px-5 py-4 text-left font-bold transition-colors ${
-                      expanded && isCurrent ? "bg-ink text-white" : "bg-white hover:bg-surface"
+                    className={`flex w-full items-center justify-between px-5 py-4 text-left font-semibold transition-colors ${
+                      expanded && isCurrent ? "bg-surface text-ink" : "bg-white hover:bg-surface"
                     }`}
                   >
                     {s.label}
                     <Chevron className={`transition-transform ${expanded ? "rotate-180" : ""}`} />
                   </button>
                   {expanded && (
-                    <ul className="bg-surface py-2">
+                    <ul className="bg-white py-2">
                       {s.children.map((c) => {
                         const active = c.href === activeChild && isCurrent;
                         return (
@@ -84,10 +82,10 @@ function SectionSidebar({ pathname, sectionHref }: { pathname: string; sectionHr
                               href={c.href}
                               aria-current={active ? "page" : undefined}
                               className={`flex items-center gap-2.5 px-5 py-2.5 text-[15px] ${
-                                active ? "bg-accent-soft font-semibold text-ink" : "text-muted hover:text-ink"
+                                active ? "bg-accent-soft font-semibold text-accent" : "text-ink-80 hover:text-accent"
                               }`}
                             >
-                              <span className={`size-1 rounded-full ${active ? "bg-accent" : "bg-muted/50"}`} />
+                              <span className={`size-1 rounded-full ${active ? "bg-accent" : "bg-line"}`} />
                               {c.label}
                             </Link>
                           </li>
@@ -162,13 +160,13 @@ function Dropdown({ label, items, current }: { label: string; items: { href: str
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-haspopup="true"
-        className="flex h-10 items-center gap-3 rounded-xl bg-white px-4 font-medium ring-1 ring-line hover:ring-ink/30"
+        className="flex h-10 items-center gap-3 rounded-xl bg-white px-4 font-normal ring-1 ring-line hover:ring-ink/30"
       >
         {label}
         <Chevron className={`text-muted transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <ul className="absolute top-full left-0 z-30 mt-2 min-w-full rounded-xl bg-white py-2 whitespace-nowrap shadow-lg ring-1 ring-line">
+        <ul className="absolute top-full left-0 z-30 mt-2 min-w-full rounded-xl bg-white py-2 whitespace-nowrap ring-1 ring-line">
           {items.map((it) => (
             <li key={it.href}>
               <Link

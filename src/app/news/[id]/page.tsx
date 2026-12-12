@@ -20,13 +20,13 @@ export default async function NoticePage({ params }: PageProps<"/news/[id]">) {
   return (
     <article className="max-w-3xl">
         <p className="text-sm text-muted">{formatDate(notice.date)}</p>
-        <h2 className="mt-2 text-3xl font-bold tracking-tight">{notice.title}</h2>
+        <h2 className="mt-2 text-3xl font-semibold tracking-tight">{notice.title}</h2>
         <div className="mt-8 space-y-4 border-t border-line pt-8 text-lg leading-relaxed">
           {notice.content.split("\n").map((p, i) => (
             <p key={i}>{p}</p>
           ))}
         </div>
-        <Link href="/news" className="mt-12 inline-block rounded-full px-5 py-2.5 text-sm font-medium ring-1 ring-line hover:ring-ink/30">
+        <Link href="/news" className="mt-12 inline-block rounded-full px-5 py-2.5 text-sm font-normal ring-1 ring-line hover:ring-ink/30">
           ← 목록으로
         </Link>
     </article>

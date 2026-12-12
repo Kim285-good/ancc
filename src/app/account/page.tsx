@@ -17,7 +17,7 @@ export default function AccountPage({ searchParams }: PageProps<"/account">) {
   return (
     <div className="container-page py-16 md:py-24">
       <div className="mx-auto max-w-2xl">
-        <h1 className="text-3xl font-bold tracking-tight">내 정보</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">내 정보</h1>
         {/* 로그인 정보·쿼리를 읽으므로 요청 시점에 Suspense 안에서 렌더링합니다 */}
         <Suspense fallback={<div className="mt-10 h-[600px] rounded-2xl bg-surface" />}>
           <AccountContent searchParams={searchParams} />
@@ -101,7 +101,7 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
 function Card({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
   return (
     <section className="rounded-2xl border border-line p-6 md:p-8">
-      <h2 className="text-xl font-bold">{title}</h2>
+      <h2 className="text-xl font-semibold">{title}</h2>
       {description && <p className="mt-1 text-sm text-muted">{description}</p>}
       <div className="mt-6">{children}</div>
     </section>

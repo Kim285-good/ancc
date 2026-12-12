@@ -6,9 +6,9 @@ import { LogoutButton } from "./LogoutButton";
 const tones = {
   /** 흰 배경 (모바일 메뉴) */
   light: {
-    wrap: "gap-4 text-sm font-medium",
-    link: "text-muted hover:text-ink",
-    primary: "rounded-full bg-ink px-4 py-2 text-white hover:bg-ink/90",
+    wrap: "gap-4 text-sm font-normal",
+    link: "text-ink-80 hover:text-accent",
+    primary: "rounded-full bg-accent px-4 py-1.5 text-white hover:bg-accent-focus",
     name: "text-ink",
   },
   /** 어두운 상단 줄 (데스크톱) */
@@ -60,7 +60,7 @@ export async function AuthNav({ tone = "light" }: { tone?: keyof typeof tones })
   }
 
   return (
-    <div className="flex items-center gap-4 text-sm font-medium">
+    <div className="flex items-center gap-4 text-sm font-normal">
       <Link href="/account" className="text-ink hover:underline underline-offset-4" title="내 정보">
         {session.user.name}님
       </Link>

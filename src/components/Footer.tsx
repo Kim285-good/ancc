@@ -1,7 +1,7 @@
-import Link from "next/link";
+import { NavLink, type LinkOverrides } from "@/components/NavLink";
 import { navItems, site } from "@/config/site";
 
-export function Footer() {
+export function Footer({ linkOverrides }: { linkOverrides?: LinkOverrides }) {
   const { contact, links } = site;
   const social = [
     { label: "YouTube", href: links.youtube },
@@ -10,30 +10,30 @@ export function Footer() {
   ].filter((s) => s.href);
 
   return (
-    <footer className="mt-auto bg-ink text-white/70">
+    <footer className="mt-auto bg-surface text-ink-80">
       <div className="container-page grid gap-12 py-14 lg:grid-cols-[1fr_auto]">
         <div>
-          <p className="text-xl font-bold text-white">{site.name}</p>
-          <p className="mt-1 text-xs font-semibold tracking-[0.2em] text-white/40 uppercase">{site.nameEn}</p>
+          <p className="text-xl font-semibold text-ink">{site.name}</p>
+          <p className="mt-1 text-sm font-semibold text-faint">{site.nameEn}</p>
           <address className="mt-8 space-y-1.5 text-sm not-italic">
             <p>
               {contact.address} {contact.addressDetail}
             </p>
             <p>
-              T. <a href={`tel:${contact.phone}`} className="hover:text-white">{contact.phone}</a>
+              T. <a href={`tel:${contact.phone}`} className="hover:text-accent">{contact.phone}</a>
               {contact.fax && (
                 <>
-                  <span className="mx-3 text-white/20">|</span>F. {contact.fax}
+                  <span className="mx-3 text-line">|</span>F. {contact.fax}
                 </>
               )}
               {contact.email && (
                 <>
-                  <span className="mx-3 text-white/20">|</span>
-                  E. <a href={`mailto:${contact.email}`} className="hover:text-white">{contact.email}</a>
+                  <span className="mx-3 text-line">|</span>
+                  E. <a href={`mailto:${contact.email}`} className="hover:text-accent">{contact.email}</a>
                 </>
               )}
             </p>
-            <p className="text-white/40">
+            <p className="text-faint">
               {site.name}(SINCE {site.foundedYear})는 {site.denomination} 교단에 속한 교회입니다.
             </p>
           </address>
@@ -45,7 +45,7 @@ export function Footer() {
                     href={s.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-block rounded-full border border-white/20 px-4 py-1.5 text-xs hover:border-white/50 hover:text-white"
+                    className="inline-block rounded-full border border-accent px-4 py-1.5 text-xs text-accent hover:bg-accent hover:text-white"
                   >
                     {s.label} ↗
                   </a>
@@ -58,15 +58,15 @@ export function Footer() {
         <nav aria-label="사이트맵" className="grid grid-cols-2 gap-x-12 gap-y-8 text-sm sm:grid-cols-4">
           {navItems.map((item) => (
             <div key={item.href}>
-              <Link href={item.href} className="font-semibold text-white hover:underline">
+              <NavLink overrides={linkOverrides} href={item.href} className="font-semibold text-ink hover:underline">
                 {item.label}
-              </Link>
+              </NavLink>
               <ul className="mt-3 space-y-2">
                 {item.children.map((c) => (
                   <li key={c.href}>
-                    <Link href={c.href} className="hover:text-white">
+                    <NavLink overrides={linkOverrides} href={c.href} className="hover:text-accent">
                       {c.label}
-                    </Link>
+                    </NavLink>
                   </li>
                 ))}
               </ul>
@@ -74,10 +74,10 @@ export function Footer() {
           ))}
         </nav>
       </div>
-      <div className="border-t border-white/10">
-        <div className="container-page flex items-center justify-between gap-4 py-5 text-xs text-white/40">
+      <div className="border-t border-line">
+        <div className="container-page flex items-center justify-between gap-4 py-5 text-xs text-faint">
           <p>© {site.nameEn}. All rights reserved.</p>
-          <a href="#" className="font-semibold tracking-widest hover:text-white">
+          <a href="#" className="font-semibold tracking-widest hover:text-accent">
             ↑ TOP
           </a>
         </div>

@@ -28,7 +28,7 @@ export function LinkedAccounts({ providers }: { providers: ProviderRow[] }) {
               <form action={linkSocial.bind(null, p.id)}>
                 <button
                   type="submit"
-                  className="h-10 rounded-xl bg-ink px-4 text-sm font-semibold text-white transition hover:bg-ink/90"
+                  className="h-10 rounded-full bg-accent px-4 text-sm font-semibold text-white transition hover:bg-accent-focus"
                 >
                   연결하기
                 </button>

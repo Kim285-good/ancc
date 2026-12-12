@@ -30,7 +30,7 @@ export default function LocationPage() {
           <dt className="font-semibold text-muted">주소</dt>
           <dd className="flex flex-wrap items-center gap-3 text-lg">
             {contact.address} {contact.addressDetail}
-            <CopyButton text={contact.address} label="주소 복사" className="rounded-full px-3 py-1 text-xs font-medium ring-1 ring-line hover:ring-ink/30" />
+            <CopyButton text={contact.address} label="주소 복사" className="rounded-full px-3 py-1 text-xs font-normal ring-1 ring-line hover:ring-ink/30" />
           </dd>
         </div>
         <div className="grid gap-2 py-5 sm:grid-cols-[8rem_1fr]">

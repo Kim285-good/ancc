@@ -23,6 +23,7 @@ export const tags = {
   notices: "notices",
   bulletins: "bulletins",
   albums: "albums",
+  settings: "settings",
 } as const;
 
 const byDateDesc = <T extends { date: string }>(a: T, b: T) => b.date.localeCompare(a.date);
@@ -170,4 +171,25 @@ export async function getFeaturePhotos(): Promise<{ src: string; alt: string }[]
   if (site.heroSlides.length > 0) return [...site.heroSlides];
   const albums = await getAlbums(3);
   return albums.flatMap((a) => a.photos.slice(0, 2).map((p) => ({ src: p.src, alt: p.alt || a.title }))).slice(0, 5);
+}
+
+// ── 사이트 설정 (관리자 페이지 > 설정) ─────────────────
+
+/** collection: settings, 문서 하나 (_id: "site") */
+export type SiteSettings = {
+  /** 설교 메뉴를 누르면 이동할 주소 (예: 유튜브 채널·재생목록). 비어 있으면 홈페이지의 설교 목록을 보여줍니다. */
+  sermonsUrl?: string;
+};
+
+export async function getSiteSettings(): Promise<SiteSettings> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(tags.settings);
+
+  if (!isDbConfigured()) return {};
+
+  const db = await getDb();
+  const doc = await db.collection<{ _id: string } & SiteSettings>("settings").findOne({ _id: "site" });
+  const url = doc?.sermonsUrl?.trim();
+  return { sermonsUrl: url && /^https?:\/\//.test(url) ? url : undefined };
 }
