@@ -3,7 +3,7 @@ import { ObjectId, type WithId } from "mongodb";
 import type { UploadedImage } from "@/lib/cloudinary";
 import { getDb } from "@/lib/db/mongodb";
 import { hashPassword, verifyPassword } from "./password";
-import type { Gender, Position } from "./profile";
+import type { Gender, Mokjang, Position } from "./profile";
 import type { ProfileInput } from "./validation";
 
 /**
@@ -23,6 +23,7 @@ export type UserDoc = {
   birthDate?: string; // YYYY-MM-DD
   gender?: Gender;
   position?: Position; // 직분
+  mokjang?: Mokjang; // 소속 목장 (가입·정보 수정 시 필수. 이 필드가 생기기 전 가입한 회원은 비어 있을 수 있음)
   photo?: UploadedImage; // 증명사진 (Cloudinary, 비공개)
   passwordHash?: string;
   role: UserRole;
@@ -45,6 +46,7 @@ async function users() {
   indexesReady ??= Promise.all([
     col.createIndex({ email: 1 }, { unique: true, partialFilterExpression: { email: { $type: "string" } } }),
     col.createIndex({ "accounts.provider": 1, "accounts.providerAccountId": 1 }),
+    col.createIndex({ mokjang: 1 }), // 관리자 페이지의 목장별 조회
   ]).catch((err) => {
     indexesReady = undefined;
     throw err;
@@ -84,6 +86,7 @@ const profileFields = (input: ProfileInput) => ({
   birthDate: input.birthDate,
   gender: input.gender,
   position: input.position,
+  mokjang: input.mokjang,
 });
 
 /* ───────────────────────── 조회 ───────────────────────── */

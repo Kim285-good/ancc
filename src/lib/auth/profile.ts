@@ -4,6 +4,14 @@
 export const POSITIONS = ["성도", "서리집사", "안수집사", "권사", "장로", "전도사", "목사"] as const;
 export type Position = (typeof POSITIONS)[number];
 
+/**
+ * 목장 목록 — 모든 회원은 이 중 한 목장에 소속됩니다.
+ * 출처: 2026.12.6 주보 '목장 모임 보고'. 목장이 바뀌면 여기와
+ * ancc_admin/src/lib/members-shared.ts 의 MOKJANGS 를 함께 고치세요.
+ */
+export const MOKJANGS = ["태국", "일본", "중동", "남미", "아프리카", "필리핀", "E.U."] as const;
+export type Mokjang = (typeof MOKJANGS)[number];
+
 export const GENDERS = [
   { value: "male", label: "남" },
   { value: "female", label: "여" },

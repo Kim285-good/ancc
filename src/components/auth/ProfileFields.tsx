@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import { GENDERS, PHOTO_SOURCE_MAX_BYTES, PHOTO_TYPES, POSITIONS } from "@/lib/auth/profile";
+import { GENDERS, MOKJANGS, PHOTO_SOURCE_MAX_BYTES, PHOTO_TYPES, POSITIONS } from "@/lib/auth/profile";
 import type { ProfileErrors, SignupValues } from "@/lib/auth/validation";
 import { AddressField } from "./AddressField";
 import { Field } from "./AuthCard";
@@ -47,7 +47,15 @@ export function ProfileFields({
         error={errors.birthDate}
       />
       <GenderField defaultValue={values?.gender} error={errors.gender} />
-      <PositionField defaultValue={values?.position} error={errors.position} />
+      <SelectField name="position" label="직분" options={POSITIONS} defaultValue={values?.position} error={errors.position} />
+      <SelectField
+        name="mokjang"
+        label="소속 목장"
+        hint="모든 성도는 한 목장에 소속됩니다. 잘 모르시면 교회 사무실에 문의해 주세요."
+        options={MOKJANGS}
+        defaultValue={values?.mokjang}
+        error={errors.mokjang}
+      />
       <PhoneField defaultValue={values?.phone} error={errors.phone} />
       <AddressField defaultValues={values} error={errors.address} detailError={errors.addressDetail} />
     </>
@@ -203,19 +211,40 @@ function GenderField({ defaultValue, error }: { defaultValue?: string; error?: s
   );
 }
 
-function PositionField({ defaultValue, error }: { defaultValue?: string; error?: string }) {
+function SelectField({
+  name,
+  label,
+  hint,
+  options,
+  defaultValue,
+  error,
+}: {
+  name: string;
+  label: string;
+  hint?: string;
+  options: readonly string[];
+  defaultValue?: string;
+  error?: string;
+}) {
+  const id = `field-${name}`;
+  const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
   return (
     <div>
-      <label htmlFor="field-position" className="block text-sm font-semibold">
-        직분
+      <label htmlFor={id} className="block text-sm font-semibold">
+        {label}
       </label>
+      {hint && (
+        <p id={`${id}-hint`} className="mt-1 text-sm text-muted">
+          {hint}
+        </p>
+      )}
       <select
-        id="field-position"
-        name="position"
+        id={id}
+        name={name}
         required
         defaultValue={defaultValue ?? ""}
         aria-invalid={error ? true : undefined}
-        aria-describedby={error ? "field-position-error" : undefined}
+        aria-describedby={describedBy}
         className={`mt-2 block h-12 w-full rounded-xl border bg-white px-4 text-base outline-none transition focus:border-accent-focus focus:ring-2 focus:ring-accent-focus/20 ${
           error ? "border-red-600" : "border-line"
         }`}
@@ -223,13 +252,13 @@ function PositionField({ defaultValue, error }: { defaultValue?: string; error?:
         <option value="" disabled>
           선택해 주세요
         </option>
-        {POSITIONS.map((p) => (
+        {options.map((p) => (
           <option key={p} value={p}>
             {p}
           </option>
         ))}
       </select>
-      <ErrorText id="field-position-error">{error}</ErrorText>
+      <ErrorText id={`${id}-error`}>{error}</ErrorText>
     </div>
   );
 }

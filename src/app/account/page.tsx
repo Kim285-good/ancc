@@ -70,6 +70,7 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
             birthDate: doc.birthDate ?? "",
             gender: doc.gender ?? "",
             position: doc.position ?? "",
+            mokjang: doc.mokjang ?? "",
             zonecode: doc.address?.zonecode ?? "",
             address: doc.address?.address ?? "",
             addressDetail: doc.address?.detail ?? "",

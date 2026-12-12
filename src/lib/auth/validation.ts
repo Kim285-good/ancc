@@ -1,6 +1,6 @@
 /** 회원가입 입력값 검증 (서버에서 실행) */
 
-import { GENDERS, PHOTO_MAX_BYTES, PHOTO_TYPES, POSITIONS, type Gender, type Position } from "./profile";
+import { GENDERS, MOKJANGS, PHOTO_MAX_BYTES, PHOTO_TYPES, POSITIONS, type Gender, type Mokjang, type Position } from "./profile";
 
 /** 폼에 다시 채워 줄 수 있는 값 (사진·비밀번호 제외) */
 export type SignupValues = {
@@ -10,6 +10,7 @@ export type SignupValues = {
   birthDate: string; // YYYY-MM-DD
   gender: string;
   position: string;
+  mokjang: string; // 소속 목장
   zonecode: string; // 우편번호 (5자리)
   address: string; // 우편번호 검색으로 고른 기본 주소
   addressDetail: string; // 동·호수 등 세부 주소
@@ -18,7 +19,7 @@ export type ProfileErrors = Partial<Record<keyof SignupValues | "photo" | "agree
 export type SignupErrors = ProfileErrors & Partial<Record<"password" | "passwordConfirm", string>>;
 
 /** 검증을 통과한 회원 정보 */
-export type ProfileInput = Omit<SignupValues, "gender" | "position"> & { gender: Gender; position: Position };
+export type ProfileInput = Omit<SignupValues, "gender" | "position" | "mokjang"> & { gender: Gender; position: Position; mokjang: Mokjang };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_RE = /^01[016789]-?\d{3,4}-?\d{4}$/;
@@ -63,6 +64,7 @@ export function validateProfile(
     birthDate: String(form.get("birthDate") ?? "").trim(),
     gender: String(form.get("gender") ?? ""),
     position: String(form.get("position") ?? ""),
+    mokjang: String(form.get("mokjang") ?? ""),
     zonecode: String(form.get("zonecode") ?? "").trim(),
     address: String(form.get("address") ?? "").trim(),
     addressDetail: String(form.get("addressDetail") ?? "").trim(),
@@ -90,6 +92,7 @@ export function validateProfile(
 
   if (!GENDERS.some((g) => g.value === values.gender)) errors.gender = "성별을 선택해 주세요.";
   if (!(POSITIONS as readonly string[]).includes(values.position)) errors.position = "직분을 선택해 주세요.";
+  if (!(MOKJANGS as readonly string[]).includes(values.mokjang)) errors.mokjang = "소속 목장을 선택해 주세요.";
 
   const hasPhoto = photo instanceof File && photo.size > 0;
   const photoErr = photoMode === "required" || hasPhoto ? photoError(photo) : undefined;
