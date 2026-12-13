@@ -79,13 +79,14 @@ export default async function HomePage() {
         {albums.length === 0 ? (
           <p className="rounded-2xl bg-surface p-10 text-muted">등록된 사진이 없습니다.</p>
         ) : (
-          <ul className="grid gap-5 text-left sm:grid-cols-2 lg:grid-cols-3">
-            {albums.map((a) => {
+          <ul className={`grid gap-5 text-left ${albums.length > 1 ? "md:grid-cols-3" : ""}`}>
+            {/* 최근 사진첩은 크게, 나머지는 옆에 작게 */}
+            {albums.map((a, i) => {
               const cover = a.photos[0];
               return (
-                <li key={a.id}>
-                  <Link href={`/news/gallery/${a.id}`} className="group block">
-                    <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-surface">
+                <li key={a.id} className={i === 0 && albums.length > 1 ? `md:col-span-2 ${albums.length > 2 ? "md:row-span-2" : ""}` : ""}>
+                  <Link href={`/news/gallery/${a.id}`} className="group flex h-full flex-col">
+                    <div className={`relative aspect-[4/3] overflow-hidden rounded-2xl bg-surface ${i === 0 || albums.length === 2 ? "md:aspect-auto md:min-h-[24rem] md:flex-1" : ""}`}>
                       {cover ? (
                         <ViewTransition name={`album-${a.id}`} share="photo-morph" default="none">
                           <Image src={cover.src} alt={cover.alt} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition duration-500 group-hover:scale-[1.03]" />

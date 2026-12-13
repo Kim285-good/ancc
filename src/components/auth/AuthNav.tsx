@@ -7,7 +7,7 @@ const tones = {
   /** 흰 배경 (모바일 메뉴) */
   light: {
     wrap: "gap-4 text-sm font-normal",
-    link: "text-ink-80 hover:text-accent",
+    link: "text-ink-80 hover:text-accent group-data-overlay/header:text-white",
     primary: "rounded-full bg-accent px-4 py-1.5 text-white hover:bg-accent-focus",
     name: "text-ink",
   },
@@ -61,11 +61,11 @@ export async function AuthNav({ tone = "light" }: { tone?: keyof typeof tones })
 
   return (
     <div className="flex items-center gap-4 text-sm font-normal">
-      <span className="text-ink-80">{session.user.name}님</span>
-      <Link href="/account" className="rounded-full border border-accent px-4 py-1.5 text-accent hover:bg-accent-soft">
+      <span className="text-ink-80 group-data-overlay/header:text-white">{session.user.name}님</span>
+      <Link href="/account" className="rounded-full border border-accent px-4 py-1.5 text-accent hover:bg-accent-soft group-data-overlay/header:border-white group-data-overlay/header:text-white group-data-overlay/header:hover:bg-white/15">
         마이페이지
       </Link>
-      <LogoutButton className="text-muted hover:text-ink" />
+      <LogoutButton className="text-muted hover:text-ink group-data-overlay/header:text-white/80" />
     </div>
   );
 }

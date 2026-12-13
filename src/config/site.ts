@@ -87,9 +87,8 @@ export const site = {
    * 비워두면 사진첩의 최근 사진을 대신 보여주고, 그것도 없으면 단색 배경이 나옵니다.
    */
   heroSlides: [
-    { src: "/hero/cover.jpg", alt: "열방교회 예배당 전경" },
-    { src: "/hero/cover2.jpg", alt: "예배당에서 열린 찬양 공연" },
-  ] as { src: string; alt: string }[],
+    { src: "/hero/dawn.jpg", alt: "해 뜨는 산등성이와 언덕 위의 십자가", position: "87% 50%" }, // 코드로 그린 이미지. 예배 사진(가로 2000px 이상)이 생기면 교체
+  ] as { src: string; alt: string; position?: string }[],
 } as const;
 
 /**

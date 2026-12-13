@@ -19,6 +19,17 @@ export function Header({ auth, mobileAuth }: { auth?: ReactNode; mobileAuth?: Re
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
+  // 홈 화면 맨 위에서는 큰 사진 위에 투명하게 얹히고, 스크롤하거나 메뉴를 열면 원래 배경이 나타납니다.
+  const isHome = pathname === "/";
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  const overlay = isHome && !scrolled && !megaOpen && !mobileOpen;
+
   // 페이지를 옮기면 메뉴를 닫습니다.
   const [lastPath, setLastPath] = useState(pathname);
   if (lastPath !== pathname) {
@@ -36,10 +47,12 @@ export function Header({ auth, mobileAuth }: { auth?: ReactNode; mobileAuth?: Re
   }, [mobileOpen]);
 
   return (
-    <header className="sticky top-0 z-40">
+    <header data-overlay={overlay || undefined} className={`group/header top-0 z-40 ${isHome ? "fixed inset-x-0" : "sticky"}`}>
       {/* 주 메뉴 */}
       <div
-        className="relative border-b border-black/5 bg-surface/80 backdrop-blur-xl backdrop-saturate-[1.8]"
+        className={`relative border-b transition-colors duration-300 ${
+          overlay ? "border-transparent bg-transparent" : "border-black/5 bg-surface/80 backdrop-blur-xl backdrop-saturate-[1.8]"
+        }`}
         style={{ viewTransitionName: "site-header" }}
         onMouseLeave={() => setMegaOpen(false)}
         onBlur={(e) => {
@@ -57,7 +70,7 @@ export function Header({ auth, mobileAuth }: { auth?: ReactNode; mobileAuth?: Re
               width={800}
               height={210}
               priority
-              className="h-9 w-auto md:h-10"
+              className="h-9 w-auto transition duration-300 group-data-overlay/header:brightness-0 group-data-overlay/header:invert md:h-10"
             />
           </Link>
 
@@ -72,7 +85,7 @@ export function Header({ auth, mobileAuth }: { auth?: ReactNode; mobileAuth?: Re
                     aria-current={isActive(item.href) ? "page" : undefined}
                     className={`flex h-full items-center px-4 text-[15px] transition-colors lg:px-6 ${
                       isActive(item.href) ? "font-semibold text-ink" : "text-ink-80 hover:text-accent"
-                    }`}
+                    } group-data-overlay/header:text-white`}
                   >
                     {item.label}
                   </Link>
@@ -85,7 +98,7 @@ export function Header({ auth, mobileAuth }: { auth?: ReactNode; mobileAuth?: Re
 
           <button
             type="button"
-            className="-mr-2 p-2 md:hidden"
+            className="-mr-2 p-2 group-data-overlay/header:text-white md:hidden"
             onClick={() => setMobileOpen((v) => !v)}
             aria-expanded={mobileOpen}
             aria-controls="mobile-menu"

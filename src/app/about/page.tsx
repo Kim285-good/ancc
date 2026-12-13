@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { FeatureBanner, SubHeading } from "@/components/ui";
 import { site } from "@/config/site";
-import { getFeaturePhotos } from "@/lib/data";
 
 export const metadata: Metadata = { title: "교회 소개" };
 
@@ -46,7 +45,7 @@ const values = [
 ];
 
 export default async function AboutPage() {
-  const [photo] = await getFeaturePhotos();
+  const photo = { src: "/hero/cover.jpg", alt: "열방교회 예배당 전경" };
 
   return (
     <div className="space-y-20">
