@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { YouTubeEmbed } from "@/components/ui";
+import { sermonServiceKey } from "@/config/site";
 import { getSermon, getSermons, staticIdParams } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 
@@ -38,7 +39,7 @@ export default async function SermonPage({ params }: PageProps<"/sermons/[id]">)
             ))}
           </div>
         )}
-        <Link href="/sermons" className="mt-12 inline-block rounded-full px-5 py-2.5 text-sm font-normal ring-1 ring-line hover:ring-ink/30">
+        <Link href={`/sermons?service=${sermonServiceKey(sermon.service)}`} className="mt-12 inline-block rounded-full px-5 py-2.5 text-sm font-normal ring-1 ring-line hover:ring-ink/30">
           ← 설교 목록
         </Link>
       </div>

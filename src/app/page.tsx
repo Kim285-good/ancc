@@ -2,38 +2,37 @@ import Image from "next/image";
 import Link from "next/link";
 import { ViewTransition, type ReactNode } from "react";
 import { HeroSlider } from "@/components/HeroSlider";
+import { SermonThumbnail } from "@/components/SermonThumbnail";
 import { PhotoPlaceholder } from "@/components/ui";
 import { site, worship } from "@/config/site";
-import { getAlbums, getFeaturePhotos, getNotices, getSermons, getSiteSettings } from "@/lib/data";
-import { getSermonLinkPreview, type SermonLinkPreview } from "@/lib/youtube";
-import { formatDate, formatDateShort } from "@/lib/format";
+import { getAlbums, getFeaturePhotos, getNotices } from "@/lib/data";
+import { getSermonLinks, type SermonLinkPreview } from "@/lib/youtube";
+import { formatDateShort } from "@/lib/format";
 
 /**
  * 홈 화면 (DESIGN-apple.md: 밝은 타일 ↔ 어두운 타일이 번갈아 나오고, 색이 바뀌는 것 자체가 구분선)
- * 0. 사진 슬라이드 + 표어          (사진)
+ * 0. 사진 슬라이드 + 표어, 주일오전예배 설교 (링크가 있을 때)
  * 1. 처음 오셨나요?                 (흰색)
- * 2. 주일 말씀 (설교가 있을 때)     (어두운 타일)
- * 3. 이번 주 소식                   (파치먼트)
- * 4. 사진첩                         (흰색)
- * 5. 예배 안내                      (어두운 타일)
+ * 2. 이번 주 소식                   (파치먼트)
+ * 3. 사진첩                         (흰색)
+ * 4. 예배 안내                      (어두운 타일)
  */
 export default async function HomePage() {
-  const [sermons, notices, albums, slides, settings] = await Promise.all([
-    getSermons(4),
+  const [notices, albums, slides, sermonLinks] = await Promise.all([
     getNotices(5),
     getAlbums(3),
     getFeaturePhotos(),
-    getSiteSettings(),
+    getSermonLinks(),
   ]);
-  const sermonLink = await getSermonLinkPreview(settings.sermonsUrl);
-  const [latest, ...recentSermons] = sermons;
+  // 메인 화면에는 주일오전예배 설교만 보여줍니다. (다른 예배는 설교 다시보기 페이지에서)
+  const sundayLink = sermonLinks.find((l) => l.key === "sundayMorning");
 
   return (
     <>
       <HeroSlider slides={slides} eyebrow={`${site.motto.year} 표어`} title={site.motto.text} verse={site.motto.verse} />
 
-      {/* 설교 다시보기 (관리자 설정의 설교 링크) */}
-      {sermonLink && <SermonLinkCard link={sermonLink} />}
+      {/* 설교 다시보기 (관리자 설정의 주일오전예배 링크) */}
+      {sundayLink && <SundaySermon {...sundayLink} />}
 
       {/* 1. 처음 오셨나요? */}
       <Tile title="처음 오셨나요?" tagline="열방교회에 오신 것을 환영합니다.">
@@ -54,51 +53,7 @@ export default async function HomePage() {
         </ul>
       </Tile>
 
-      {/* 2. 주일 말씀 */}
-      {latest && (
-        <Tile tone="dark" eyebrow="주일 말씀" title={latest.title} tagline={`${latest.scripture} · ${latest.preacher}`}>
-          <div className="mx-auto max-w-4xl">
-            <div className="flex justify-center gap-3">
-              <Pill href={`/sermons/${latest.id}`}>말씀 보기</Pill>
-              <Pill href="/sermons" variant="secondary" dark>
-                주일 설교
-              </Pill>
-            </div>
-            <Link href={`/sermons/${latest.id}`} className="group relative mt-12 block aspect-video overflow-hidden rounded-2xl bg-tile-2">
-              {latest.youtubeId && (
-                <Image src={`https://i.ytimg.com/vi/${latest.youtubeId}/hqdefault.jpg`} alt="" fill sizes="(min-width: 1024px) 56rem, 100vw" className="object-cover" />
-              )}
-              <span className="absolute inset-0 flex items-center justify-center">
-                <span className="flex size-16 items-center justify-center rounded-full bg-[#d2d2d7]/65 text-ink backdrop-blur-md transition group-hover:scale-105 md:size-20">
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                    <path d="M8 5.5v13l11-6.5z" />
-                  </svg>
-                </span>
-              </span>
-              <span className="sr-only">{latest.title} 설교 보기</span>
-            </Link>
-            <p className="mt-6 text-center text-sm text-white/60">
-              {formatDate(latest.date)} · {latest.service}
-            </p>
-            {recentSermons.length > 0 && (
-              <ul className="mt-10 grid gap-px overflow-hidden rounded-2xl bg-white/10 sm:grid-cols-3">
-                {recentSermons.map((s) => (
-                  <li key={s.id} className="bg-tile">
-                    <Link href={`/sermons/${s.id}`} className="group block h-full p-6">
-                      <p className="text-xs text-white/50">
-                        {formatDateShort(s.date)} · {s.service}
-                      </p>
-                      <p className="mt-2 line-clamp-2 font-semibold group-hover:text-accent-on-dark">{s.title}</p>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </Tile>
-      )}
-
-      {/* 3. 이번 주 소식 */}
+      {/* 2. 이번 주 소식 */}
       <Tile tone="parchment" title="이번 주 소식" tagline="교회 소식과 공지사항을 확인하세요." href="/news" linkLabel="공지사항 전체보기">
         <div className="mx-auto max-w-3xl rounded-2xl border border-line bg-white px-6 py-2 text-left">
           {notices.length === 0 ? (
@@ -119,7 +74,7 @@ export default async function HomePage() {
         </div>
       </Tile>
 
-      {/* 4. 사진첩 */}
+      {/* 3. 사진첩 */}
       <Tile title="사진첩" tagline="예배와 모임, 행사의 순간들." href="/news/gallery" linkLabel="사진첩 전체보기">
         {albums.length === 0 ? (
           <p className="rounded-2xl bg-surface p-10 text-muted">등록된 사진이 없습니다.</p>
@@ -151,7 +106,7 @@ export default async function HomePage() {
         )}
       </Tile>
 
-      {/* 5. 예배 안내 */}
+      {/* 4. 예배 안내 */}
       <Tile tone="dark" title="예배 안내" tagline="모일 때마다 예배와 기도, 찬양으로." href="/worship" linkLabel="예배 안내 자세히">
         <div className="grid gap-px overflow-hidden rounded-2xl bg-white/10 text-left lg:grid-cols-2">
           {worship.map((group) => (
@@ -241,29 +196,18 @@ function Pill({ href, children, variant = "primary", dark }: { href: string; chi
   );
 }
 
-/** 사진 바로 아래: 관리자가 올린 설교 다시보기 영상 (썸네일 + 제목), 누르면 유튜브 새 창 */
-function SermonLinkCard({ link }: { link: SermonLinkPreview }) {
+/** 사진 바로 아래: 주일오전예배 영상 썸네일(누르면 유튜브 새 창) + 영상 제목(유튜브에서 가져옴) + 성경봉독 · 설교자(관리자 입력) */
+function SundaySermon({ label, link, detail }: { label: string; link: SermonLinkPreview; detail: string }) {
   return (
     <section className="container-page pt-6 md:pt-8">
-      <a href={link.url} target="_blank" rel="noreferrer" className="group grid items-center gap-6 rounded-2xl bg-surface p-4 sm:grid-cols-[minmax(0,22rem)_1fr] md:gap-10 md:p-5">
-        <div className="relative aspect-video overflow-hidden rounded-xl bg-tile">
-          <Image src={link.thumbnail} alt="" fill sizes="(min-width: 640px) 22rem, 100vw" className="object-cover transition duration-500 group-hover:scale-[1.03]" />
-          <span className="absolute inset-0 flex items-center justify-center">
-            <span className="flex size-14 items-center justify-center rounded-full bg-[#d2d2d7]/65 text-ink backdrop-blur-md transition group-hover:scale-105">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                <path d="M8 5.5v13l11-6.5z" />
-              </svg>
-            </span>
-          </span>
-        </div>
+      <div className="grid items-center gap-5 rounded-2xl bg-surface p-4 sm:grid-cols-[minmax(0,22rem)_1fr] md:gap-10 md:p-5">
+        <SermonThumbnail label={label} link={link} sizes="(min-width: 640px) 22rem, 100vw" />
         <div className="px-1 pb-2 sm:pb-0">
-          <p className="text-[17px] font-semibold text-muted">설교 다시보기</p>
-          <p className="mt-2 text-[24px] leading-[1.25] font-semibold md:text-[28px]">{link.title}</p>
-          {link.author && <p className="mt-2 text-sm text-muted">{link.author}</p>}
-          <p className="mt-5 text-accent group-hover:underline">유튜브에서 보기 ↗</p>
-          <span className="sr-only">(새 창)</span>
+          <p className="text-[17px] font-semibold text-muted">설교 다시보기 · {label}</p>
+          {link.title && <h2 className="mt-2 text-[24px] leading-[1.25] font-semibold md:text-[28px]">{link.title}</h2>}
+          {detail && <p className="mt-3 text-muted">{detail}</p>}
         </div>
-      </a>
+      </div>
     </section>
   );
 }

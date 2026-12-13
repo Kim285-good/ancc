@@ -4,7 +4,7 @@ import { collections, parseId, toAlbum, toNotice, toSermon } from "@/lib/db/docu
 import type { AlbumDoc, NoticeDoc, SermonDoc } from "@/lib/db/documents";
 import { getDb, isDbConfigured } from "@/lib/db/mongodb";
 import type { Album, Notice, Sermon } from "@/lib/types";
-import { site } from "@/config/site";
+import { sermonServices, site, type SermonServiceKey } from "@/config/site";
 import * as mock from "./mock";
 
 /**
@@ -157,7 +157,19 @@ export async function getFeaturePhotos(): Promise<{ src: string; alt: string }[]
 
 /** collection: settings, 문서 하나 (_id: "site") */
 export type SiteSettings = {
-  /** 설교 메뉴를 누르면 이동할 주소 (예: 유튜브 채널·재생목록). 비어 있으면 홈페이지의 설교 목록을 보여줍니다. */
+  /** 설교 다시보기에 예배별로 보여줄 영상 주소. 비어 있는 예배는 키가 없습니다. */
+  sermonLinks: Partial<Record<SermonServiceKey, string>>;
+  /** 그 영상의 설교자 · 성경봉독 (선택) */
+  sermonDetails: Partial<Record<SermonServiceKey, SermonDetail>>;
+};
+
+export type SermonDetail = { preacher?: string; scripture?: string };
+
+type SettingsDoc = {
+  _id: string;
+  sermonLinks?: Partial<Record<SermonServiceKey, string>>;
+  sermonDetails?: Partial<Record<SermonServiceKey, SermonDetail>>;
+  /** 예배별로 나누기 전의 설교 링크. sermonLinks 를 저장하기 전까지만 주일오전예배 링크로 씁니다. */
   sermonsUrl?: string;
 };
 
@@ -166,10 +178,15 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   cacheLife("hours");
   cacheTag(tags.settings);
 
-  if (!isDbConfigured()) return {};
+  if (!isDbConfigured()) return { sermonLinks: {}, sermonDetails: {} };
 
   const db = await getDb();
-  const doc = await db.collection<{ _id: string } & SiteSettings>("settings").findOne({ _id: "site" });
-  const url = doc?.sermonsUrl?.trim();
-  return { sermonsUrl: url && /^https?:\/\//.test(url) ? url : undefined };
+  const doc = await db.collection<SettingsDoc>("settings").findOne({ _id: "site" });
+  const saved = doc?.sermonLinks ?? { sundayMorning: doc?.sermonsUrl };
+  const sermonLinks: SiteSettings["sermonLinks"] = {};
+  for (const { key } of sermonServices) {
+    const url = saved[key]?.trim();
+    if (url && /^https?:\/\//.test(url)) sermonLinks[key] = url;
+  }
+  return { sermonLinks, sermonDetails: doc?.sermonDetails ?? {} };
 }

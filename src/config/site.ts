@@ -154,6 +154,22 @@ export function findNav(pathname: string) {
   return { section, page };
 }
 
+/**
+ * 설교 다시보기의 예배 구분. 관리자 페이지 > 설정에서 예배마다 영상 링크를 넣습니다.
+ * key 는 DB(settings.sermonLinks)에 저장되는 이름이므로 바꾸지 마세요. (ancc_admin/src/lib/sermon-services.ts 와 같아야 합니다)
+ */
+export const sermonServices = [
+  { key: "sundayMorning", label: "주일오전예배" },
+  { key: "sundayPraise", label: "주일찬양예배" },
+  { key: "fridayNight", label: "금요성령집회" },
+] as const;
+
+export type SermonServiceKey = (typeof sermonServices)[number]["key"];
+
+/** 설교 글의 예배 이름 → 탭. 목록에 없는 이름은 첫 번째 탭에 넣습니다. */
+export const sermonServiceKey = (service: string): SermonServiceKey =>
+  sermonServices.find((s) => s.label === service)?.key ?? sermonServices[0].key;
+
 export type WorshipService = {
   name: string;
   time: string;

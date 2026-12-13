@@ -4,17 +4,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useState, type ReactNode } from "react";
-import { NavLink, type LinkOverrides } from "@/components/NavLink";
 import { navItems, site } from "@/config/site";
 
 /**
  * 상단 영역
  * - 주 메뉴: 데스크톱은 마우스를 올리거나 키보드로 들어가면 전체 메뉴가 펼쳐지고, 모바일은 전체 화면 메뉴
  *
- * linkOverrides: 바깥 주소로 바꿀 메뉴 (관리자 설정의 설교 링크 등)
  * auth / mobileAuth: 로그인 상태 영역 (layout 에서 서버 컴포넌트로 넘겨받음. 데스크톱 메뉴줄 오른쪽용 / 모바일 메뉴용)
  */
-export function Header({ auth, mobileAuth, linkOverrides }: { auth?: ReactNode; mobileAuth?: ReactNode; linkOverrides?: LinkOverrides }) {
+export function Header({ auth, mobileAuth }: { auth?: ReactNode; mobileAuth?: ReactNode }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
@@ -67,7 +65,7 @@ export function Header({ auth, mobileAuth, linkOverrides }: { auth?: ReactNode; 
             <ul className="flex h-full">
               {navItems.map((item) => (
                 <li key={item.href} className="h-full">
-                  <NavLink overrides={linkOverrides}
+                  <Link
                     href={item.href}
                     onMouseEnter={() => setMegaOpen(true)}
                     onFocus={() => setMegaOpen(true)}
@@ -77,7 +75,7 @@ export function Header({ auth, mobileAuth, linkOverrides }: { auth?: ReactNode; 
                     }`}
                   >
                     {item.label}
-                  </NavLink>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -111,15 +109,15 @@ export function Header({ auth, mobileAuth, linkOverrides }: { auth?: ReactNode; 
                 <p className="text-sm font-semibold text-muted">
                   {String(i + 1).padStart(2, "0")} · {item.eyebrow}
                 </p>
-                <NavLink overrides={linkOverrides} href={item.href} className="mt-2 block text-[21px] font-semibold hover:text-accent">
+                <Link href={item.href} className="mt-2 block text-[21px] font-semibold hover:text-accent">
                   {item.label}
-                </NavLink>
+                </Link>
                 <ul className="mt-4 border-t border-line pt-3">
                   {item.children.map((c) => (
                     <li key={c.href}>
-                      <NavLink overrides={linkOverrides} href={c.href} className="text-[17px] leading-[2] text-ink-80 hover:text-accent">
+                      <Link href={c.href} className="text-[17px] leading-[2] text-ink-80 hover:text-accent">
                         {c.label}
-                      </NavLink>
+                      </Link>
                     </li>
                   ))}
                 </ul>
@@ -147,9 +145,9 @@ export function Header({ auth, mobileAuth, linkOverrides }: { auth?: ReactNode; 
               <MobileMenuSection key={item.href} number={i + 1} label={item.label} active={isActive(item.href)}>
                 {item.children.map((c) => (
                   <li key={c.href}>
-                    <NavLink overrides={linkOverrides} href={c.href} onClick={() => setMobileOpen(false)} className="block rounded-lg px-3 py-2 text-[15px]">
+                    <Link href={c.href} onClick={() => setMobileOpen(false)} className="block rounded-lg px-3 py-2 text-[15px]">
                       {c.label}
-                    </NavLink>
+                    </Link>
                   </li>
                 ))}
               </MobileMenuSection>

@@ -1,19 +1,17 @@
 import type { Metadata } from "next";
 import { FeatureBanner, SubHeading } from "@/components/ui";
 import { site, worship } from "@/config/site";
-import { getFeaturePhotos } from "@/lib/data";
 
 export const metadata: Metadata = { title: "예배 및 모임" };
 
-export default async function WorshipPage() {
-  const photos = await getFeaturePhotos();
+export default function WorshipPage() {
   const main = worship[0].services[0];
 
   return (
     <div className="space-y-16">
       <FeatureBanner
         eyebrow="Worship"
-        image={photos[1] ?? photos[0]}
+        image={{ src: "/worship/cover.jpg", alt: "노을 진 하늘 아래 십자가를 향해 손을 들고 예배하는 사람들" }}
         title={
           <>
             모일 때마다
