@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { FeatureBanner } from "@/components/ui";
 import { affiliates } from "@/config/site";
+import { ComingSoonDialog } from "./ComingSoonDialog";
 import { ConsultForm } from "./ConsultForm";
 
 export const metadata: Metadata = { title: "열방킹스키즈아카데미" };
@@ -11,6 +12,8 @@ export default function KingsKidsPage() {
 
   return (
     <div className="space-y-20 md:space-y-24">
+      <ComingSoonDialog name={a.name} />
+
       {/* 1. 배너 + 바로가기 */}
       <div>
         <FeatureBanner
