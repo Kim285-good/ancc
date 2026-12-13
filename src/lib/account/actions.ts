@@ -15,6 +15,7 @@ import {
   getUser,
   LastAdminError,
   LastLoginMethodError,
+  needsEmailVerification,
   setPassword,
   unlinkAccount,
   addVehicle,
@@ -62,7 +63,7 @@ export async function updateMyProfile(_prev: ProfileState, form: FormData): Prom
   }
 
   if (result.oldPhoto) await deleteImage(result.oldPhoto.publicId); // 바꾸기 전 사진 정리
-  const verificationSent = result.emailChanged && (await sendVerificationEmail(me.id, profile.email.toLowerCase()));
+  const verificationSent = result.verificationNeeded && (await sendVerificationEmail(me.id, profile.email.toLowerCase()));
   await unstable_update({}); // 헤더의 이름 등 세션 정보 갱신
   return { values, saved: true, verificationSent };
 }
@@ -101,7 +102,7 @@ export async function resendVerification(): Promise<{ sent: boolean; message: st
   const me = await requireUser("/account");
   const doc = await getUser(me.id);
   if (!doc?.email) return { sent: false, message: "등록된 이메일이 없습니다." };
-  if (doc.emailVerifiedAt) return { sent: false, message: "이미 인증된 이메일입니다." };
+  if (!needsEmailVerification(doc)) return { sent: false, message: "이메일 인증이 필요하지 않습니다." };
   const sent = await sendVerificationEmail(me.id, doc.email);
   return sent
     ? { sent, message: `${doc.email} 로 인증 메일을 보냈습니다. 메일함을 확인해 주세요.` }

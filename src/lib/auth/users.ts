@@ -41,7 +41,7 @@ export type SocialAccount = { provider: string; providerAccountId: string };
 export type Vehicle = { plate: string; model?: string; color?: string; createdAt: Date };
 
 /** 세션(JWT)에 담는 정보. 비밀번호 해시 등은 넣지 않습니다. */
-export type SessionUser = { id: string; name: string; email?: string; role: UserRole; emailVerified: boolean };
+export type SessionUser = { id: string; name: string; email?: string; role: UserRole; needsEmailVerification: boolean };
 
 let indexesReady: Promise<unknown> | undefined;
 
@@ -60,12 +60,19 @@ async function users() {
   return col;
 }
 
+/**
+ * 이메일 인증이 필요한 회원인지. 카카오 계정이 연결된 회원은 인증을 요구하지 않습니다.
+ * (입력한 이메일이 확인된 것은 아니므로 emailVerifiedAt 은 채우지 않습니다. 카카오 연결을 해제하면 다시 인증이 필요합니다.)
+ */
+export const needsEmailVerification = (doc: Pick<UserDoc, "email" | "emailVerifiedAt" | "accounts">) =>
+  Boolean(doc.email) && !doc.emailVerifiedAt && !doc.accounts.some((a) => a.provider === "kakao");
+
 export const toSessionUser = (doc: WithId<UserDoc>): SessionUser => ({
   id: doc._id.toHexString(),
   name: doc.name,
   ...(doc.email && { email: doc.email }),
   role: doc.role,
-  emailVerified: Boolean(doc.emailVerifiedAt),
+  needsEmailVerification: needsEmailVerification(doc),
 });
 
 const normalizeEmail = (email: string) => email.trim().toLowerCase();
@@ -240,7 +247,8 @@ export async function updateProfile(id: string, input: ProfileInput, photo?: Upl
     if (isDuplicateKey(err)) throw new EmailTakenError();
     throw err;
   }
-  return { emailChanged, oldPhoto: photo ? before.photo : undefined };
+  const verificationNeeded = emailChanged && needsEmailVerification({ ...before, email: fields.email, emailVerifiedAt: undefined });
+  return { verificationNeeded, oldPhoto: photo ? before.photo : undefined };
 }
 
 /** 비밀번호 변경·설정 (현재 비밀번호 확인은 호출하는 쪽에서) */

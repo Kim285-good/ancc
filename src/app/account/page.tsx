@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { socialProviders } from "@/auth";
 import { memberPhotoPath } from "@/lib/auth/photo";
 import { requireUser } from "@/lib/auth/session";
-import { getUser } from "@/lib/auth/users";
+import { getUser, needsEmailVerification } from "@/lib/auth/users";
 import { DeleteAccount } from "./DeleteAccount";
 import { LinkedAccounts } from "./LinkedAccounts";
 import { PasswordForm } from "./PasswordForm";
@@ -61,7 +61,7 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
         </p>
       )}
 
-      {doc.email && !doc.emailVerifiedAt && <VerifyEmailNotice email={doc.email} />}
+      {doc.email && needsEmailVerification(doc) && <VerifyEmailNotice email={doc.email} />}
 
       <Card title="회원 정보">
         <ProfileForm

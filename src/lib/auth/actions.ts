@@ -93,7 +93,7 @@ export async function completeSocialSignup(_prev: SocialSignupState, form: FormD
     const { user, created } = await createSocialUser({ ...profile, account, photo: uploaded });
     // 이미 가입돼 있던 경우(중복 제출 등)에는 방금 올린 사진을 쓰지 않으므로 지웁니다.
     if (!created) await deleteImage(uploaded.publicId);
-    else if (user.email) await sendVerificationEmail(user.id, user.email);
+    else if (user.email && user.needsEmailVerification) await sendVerificationEmail(user.id, user.email);
   } catch (err) {
     await deleteImage(uploaded.publicId);
     if (err instanceof EmailTakenError) return { values, errors: { email: "이미 가입된 이메일입니다." } };

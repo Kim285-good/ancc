@@ -38,7 +38,7 @@ declare module "next-auth" {
     user: {
       id: string;
       role: UserRole;
-      isEmailVerified: boolean;
+      needsEmailVerification: boolean;
       /** 소셜 로그인은 했지만 아직 추가 정보를 입력하지 않은 상태 (id 는 빈 문자열) */
       pendingAccount?: SocialAccount;
     } & DefaultSession["user"];
@@ -50,7 +50,7 @@ type AuthUser = {
   name?: string | null;
   email?: string | null;
   role?: UserRole;
-  emailVerified?: boolean;
+  needsEmailVerification?: boolean;
   pendingAccount?: SocialAccount;
 };
 
@@ -150,7 +150,7 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
         } else {
           token.uid = u.id;
           token.role = u.role ?? "member";
-          token.emailVerified = Boolean(u.emailVerified);
+          token.needsEmailVerification = Boolean(u.needsEmailVerification);
           token.checkedAt = Date.now();
           delete token.pendingAccount;
         }
@@ -177,7 +177,7 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
         token.name = u.name;
         token.email = u.email;
         token.role = u.role;
-        token.emailVerified = u.emailVerified;
+        token.needsEmailVerification = u.needsEmailVerification;
         token.checkedAt = Date.now();
       }
       return token;
@@ -186,7 +186,7 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
     async session({ session, token }) {
       session.user.id = String(token.uid ?? "");
       session.user.role = (token.role as UserRole | undefined) ?? "member";
-      session.user.isEmailVerified = Boolean(token.emailVerified);
+      session.user.needsEmailVerification = Boolean(token.needsEmailVerification);
       if (token.pendingAccount) session.user.pendingAccount = token.pendingAccount as SocialAccount;
       return session;
     },
