@@ -7,18 +7,25 @@ const styles: Record<string, string> = {
   google: "border border-line bg-white text-ink hover:bg-surface",
 };
 
-/** 켜져 있는 소셜 로그인 버튼만 보여줍니다 (서버 컴포넌트) */
-export function SocialButtons() {
+/**
+ * 켜져 있는 소셜 로그인 버튼만 보여줍니다 (서버 컴포넌트)
+ * placement: 이메일 폼의 위(top)에 두는지 아래(bottom)에 두는지. '또는' 구분선이 폼 쪽에 붙습니다.
+ */
+export function SocialButtons({ placement = "bottom" }: { placement?: "top" | "bottom" }) {
   const enabled = socialProviders.filter((p) => p.enabled);
   if (enabled.length === 0) return null;
 
+  const divider = (
+    <div className="my-8 flex items-center gap-4 text-sm text-muted">
+      <span className="h-px flex-1 bg-line" />
+      또는
+      <span className="h-px flex-1 bg-line" />
+    </div>
+  );
+
   return (
     <div>
-      <div className="my-8 flex items-center gap-4 text-sm text-muted">
-        <span className="h-px flex-1 bg-line" />
-        또는
-        <span className="h-px flex-1 bg-line" />
-      </div>
+      {placement === "bottom" && divider}
       <div className="space-y-3">
         {enabled.map((p) => (
           <form key={p.id} action={socialLogin.bind(null, p.id)}>
@@ -33,6 +40,7 @@ export function SocialButtons() {
         <br />
         추가 정보를 입력한 뒤 가입이 완료됩니다.
       </p>
+      {placement === "top" && divider}
     </div>
   );
 }

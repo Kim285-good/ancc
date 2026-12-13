@@ -51,7 +51,7 @@ export function ProfileFields({
       <SelectField
         name="mokjang"
         label="소속 목장"
-        hint="모든 성도는 한 목장에 소속됩니다. 잘 모르시면 교회 사무실에 문의해 주세요."
+        hint="모든 성도는 한 목장에 소속됩니다. 잘 모르시면 ‘모르겠음’을 선택해 주세요."
         options={MOKJANGS}
         defaultValue={values?.mokjang}
         error={errors.mokjang}

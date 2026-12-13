@@ -1,11 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
-import { ViewTransition, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { HeroSlider } from "@/components/HeroSlider";
 import { SermonThumbnail } from "@/components/SermonThumbnail";
-import { PhotoPlaceholder } from "@/components/ui";
 import { site, worship } from "@/config/site";
-import { getAlbums, getFeaturePhotos, getNotices } from "@/lib/data";
+import { getFeaturePhotos, getNotices } from "@/lib/data";
 import { getSermonLinks, type SermonLinkPreview } from "@/lib/youtube";
 import { formatDateShort } from "@/lib/format";
 
@@ -18,9 +16,8 @@ import { formatDateShort } from "@/lib/format";
  * 4. 예배 안내                      (어두운 타일)
  */
 export default async function HomePage() {
-  const [notices, albums, slides, sermonLinks] = await Promise.all([
+  const [notices, slides, sermonLinks] = await Promise.all([
     getNotices(5),
-    getAlbums(3),
     getFeaturePhotos(),
     getSermonLinks(),
   ]);
@@ -75,36 +72,8 @@ export default async function HomePage() {
       </Tile>
 
       {/* 3. 사진첩 */}
-      <Tile title="사진첩" tagline="예배와 모임, 행사의 순간들." href="/news/gallery" linkLabel="사진첩 전체보기">
-        {albums.length === 0 ? (
-          <p className="rounded-2xl bg-surface p-10 text-muted">등록된 사진이 없습니다.</p>
-        ) : (
-          <ul className={`grid gap-5 text-left ${albums.length > 1 ? "md:grid-cols-3" : ""}`}>
-            {/* 최근 사진첩은 크게, 나머지는 옆에 작게 */}
-            {albums.map((a, i) => {
-              const cover = a.photos[0];
-              return (
-                <li key={a.id} className={i === 0 && albums.length > 1 ? `md:col-span-2 ${albums.length > 2 ? "md:row-span-2" : ""}` : ""}>
-                  <Link href={`/news/gallery/${a.id}`} className="group flex h-full flex-col">
-                    <div className={`relative aspect-[4/3] overflow-hidden rounded-2xl bg-surface ${i === 0 || albums.length === 2 ? "md:aspect-auto md:min-h-[24rem] md:flex-1" : ""}`}>
-                      {cover ? (
-                        <ViewTransition name={`album-${a.id}`} share="photo-morph" default="none">
-                          <Image src={cover.src} alt={cover.alt} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition duration-500 group-hover:scale-[1.03]" />
-                        </ViewTransition>
-                      ) : (
-                        <PhotoPlaceholder label={a.title} />
-                      )}
-                    </div>
-                    <p className="mt-4 text-[17px] font-semibold group-hover:text-accent">{a.title}</p>
-                    <p className="text-sm text-muted">
-                      {formatDateShort(a.date)} · 사진 {a.photos.length}장
-                    </p>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+      <Tile title="사진첩" tagline="예배와 모임, 행사의 순간들.">
+        <Pill href="/news/gallery">사진첩 바로가기</Pill>
       </Tile>
 
       {/* 4. 예배 안내 */}
