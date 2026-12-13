@@ -4,7 +4,8 @@ import type { ReactNode } from "react";
 import { HeroSlider } from "@/components/HeroSlider";
 import { PhotoPlaceholder } from "@/components/ui";
 import { site, worship } from "@/config/site";
-import { getAlbums, getFeaturePhotos, getNotices, getSermons } from "@/lib/data";
+import { getAlbums, getFeaturePhotos, getNotices, getSermons, getSiteSettings } from "@/lib/data";
+import { getSermonLinkPreview, type SermonLinkPreview } from "@/lib/youtube";
 import { formatDate, formatDateShort } from "@/lib/format";
 
 /**
@@ -17,17 +18,22 @@ import { formatDate, formatDateShort } from "@/lib/format";
  * 5. 예배 안내                      (어두운 타일)
  */
 export default async function HomePage() {
-  const [sermons, notices, albums, slides] = await Promise.all([
+  const [sermons, notices, albums, slides, settings] = await Promise.all([
     getSermons(4),
     getNotices(5),
     getAlbums(3),
     getFeaturePhotos(),
+    getSiteSettings(),
   ]);
+  const sermonLink = await getSermonLinkPreview(settings.sermonsUrl);
   const [latest, ...recentSermons] = sermons;
 
   return (
     <>
       <HeroSlider slides={slides} eyebrow={`${site.motto.year} 표어`} title={site.motto.text} verse={site.motto.verse} />
+
+      {/* 설교 다시보기 (관리자 설정의 설교 링크) */}
+      {sermonLink && <SermonLinkCard link={sermonLink} />}
 
       {/* 1. 처음 오셨나요? */}
       <Tile title="처음 오셨나요?" tagline="열방교회에 오신 것을 환영합니다.">
@@ -55,7 +61,7 @@ export default async function HomePage() {
             <div className="flex justify-center gap-3">
               <Pill href={`/sermons/${latest.id}`}>말씀 보기</Pill>
               <Pill href="/sermons" variant="secondary" dark>
-                설교 다시보기
+                주일 설교
               </Pill>
             </div>
             <Link href={`/sermons/${latest.id}`} className="group relative mt-12 block aspect-video overflow-hidden rounded-2xl bg-tile-2">
@@ -230,5 +236,32 @@ function Pill({ href, children, variant = "primary", dark }: { href: string; chi
     <Link href={href} className={`inline-block rounded-full px-[22px] py-[11px] text-[17px] ${cls}`}>
       {children}
     </Link>
+  );
+}
+
+/** 사진 바로 아래: 관리자가 올린 설교 다시보기 영상 (썸네일 + 제목), 누르면 유튜브 새 창 */
+function SermonLinkCard({ link }: { link: SermonLinkPreview }) {
+  return (
+    <section className="container-page pt-6 md:pt-8">
+      <a href={link.url} target="_blank" rel="noreferrer" className="group grid items-center gap-6 rounded-2xl bg-surface p-4 sm:grid-cols-[minmax(0,22rem)_1fr] md:gap-10 md:p-5">
+        <div className="relative aspect-video overflow-hidden rounded-xl bg-tile">
+          <Image src={link.thumbnail} alt="" fill sizes="(min-width: 640px) 22rem, 100vw" className="object-cover transition duration-500 group-hover:scale-[1.03]" />
+          <span className="absolute inset-0 flex items-center justify-center">
+            <span className="flex size-14 items-center justify-center rounded-full bg-[#d2d2d7]/65 text-ink backdrop-blur-md transition group-hover:scale-105">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                <path d="M8 5.5v13l11-6.5z" />
+              </svg>
+            </span>
+          </span>
+        </div>
+        <div className="px-1 pb-2 sm:pb-0">
+          <p className="text-[17px] font-semibold text-muted">설교 다시보기</p>
+          <p className="mt-2 text-[24px] leading-[1.25] font-semibold md:text-[28px]">{link.title}</p>
+          {link.author && <p className="mt-2 text-sm text-muted">{link.author}</p>}
+          <p className="mt-5 text-accent group-hover:underline">유튜브에서 보기 ↗</p>
+          <span className="sr-only">(새 창)</span>
+        </div>
+      </a>
+    </section>
   );
 }

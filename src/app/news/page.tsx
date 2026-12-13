@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getNotices } from "@/lib/data";
+import { toPlainText } from "@/lib/rich-text";
 import { formatDateShort } from "@/lib/format";
 
 export const metadata: Metadata = { title: "공지사항" };
@@ -21,7 +22,7 @@ export default async function NoticesPage() {
               <Link href={`/news/${n.id}`} className="group flex h-full flex-col rounded-2xl bg-tile p-6 text-white transition md:p-7">
                 <span className="w-fit rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">중요</span>
                 <span className="mt-4 text-lg font-semibold group-hover:underline">{n.title}</span>
-                <span className="mt-2 line-clamp-2 text-sm text-white/70">{n.content}</span>
+                <span className="mt-2 line-clamp-2 text-sm text-white/70">{n.format === "html" ? toPlainText(n.content) : n.content}</span>
                 <span className="mt-auto pt-5 text-xs text-white/50 tabular-nums">{formatDateShort(n.date)}</span>
               </Link>
             </li>

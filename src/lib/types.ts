@@ -21,7 +21,8 @@ export type Sermon = {
 export type Notice = {
   id: string;
   title: string;
-  content: string; // 줄바꿈으로 문단 구분
+  content: string; // format 이 "html" 이면 서식 있는 HTML(관리자 편집기), 아니면 줄바꿈으로 문단 구분
+  format?: "html";
   date: string;
   pinned?: boolean;
 };

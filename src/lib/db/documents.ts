@@ -49,6 +49,7 @@ export const toNotice = (d: WithId<NoticeDoc>): Notice => ({
   id: d._id.toHexString(),
   title: d.title,
   content: d.content,
+  ...(d.format === "html" && { format: "html" as const }),
   date: toDateString(d.date),
   ...(d.pinned && { pinned: true }),
 });
