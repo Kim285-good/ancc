@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { SermonThumbnail } from "@/components/SermonThumbnail";
+import { Tabs } from "@/components/Tabs";
 import { sermonServices } from "@/config/site";
 import { getSermonLinks } from "@/lib/youtube";
-import { SermonTabs, SermonTabsFromUrl } from "./SermonTabs";
 
 export const metadata: Metadata = { title: "설교 다시보기" };
 
@@ -27,10 +26,5 @@ export default async function SermonsPage() {
     };
   });
 
-  return (
-    // 주소의 ?service= 는 브라우저에서 읽으므로, 그 전까지는 첫 번째 탭을 보여줍니다
-    <Suspense fallback={<SermonTabs tabs={tabs} active={tabs[0].key} />}>
-      <SermonTabsFromUrl tabs={tabs} />
-    </Suspense>
-  );
+  return <Tabs tabs={tabs} param="service" label="예배 구분" />;
 }

@@ -1,4 +1,5 @@
 import { ObjectId, type WithId } from "mongodb";
+import type { PressArticle } from "@/config/press";
 import type { Album, Notice, Photo, Sermon } from "@/lib/types";
 
 /**
@@ -12,11 +13,13 @@ type DocOf<T extends { id: string; date: string }> = Omit<T, "id" | "date"> & { 
 export type SermonDoc = DocOf<Sermon>;
 export type NoticeDoc = DocOf<Notice>;
 export type AlbumDoc = DocOf<Album>;
+export type PressDoc = Omit<PressArticle, "date"> & { date: Date };
 
 export const collections = {
   sermons: "sermons",
   notices: "notices",
   albums: "albums",
+  press: "press",
 } as const;
 
 /** Date → "YYYY-MM-DD" (한국 시간 기준) */
@@ -60,4 +63,14 @@ export const toAlbum = (d: WithId<AlbumDoc>): Album => ({
   date: toDateString(d.date),
   ...(d.description && { description: d.description }),
   photos: (d.photos ?? []).map((p: Photo) => ({ src: p.src, alt: p.alt })),
+});
+
+export const toPressArticle = (d: WithId<PressDoc>): PressArticle => ({
+  title: d.title,
+  source: d.source,
+  date: toDateString(d.date),
+  url: d.url,
+  ...(d.photo && { photo: d.photo }),
+  ...(d.fit && { fit: d.fit }),
+  ...(d.featured && { featured: true }),
 });

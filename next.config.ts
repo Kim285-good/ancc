@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/about/affiliates", destination: "/affiliates/kingskids", permanent: true },
+      // 담임목사 소개는 섬기는 분들 페이지의 탭으로 합쳤습니다.
+      { source: "/about/pastor", destination: "/about/people?tab=pastor", permanent: true },
       // 주보 메뉴는 없앴습니다.
       { source: "/news/bulletins", destination: "/news", permanent: true },
     ];

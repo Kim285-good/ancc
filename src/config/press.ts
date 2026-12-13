@@ -3,8 +3,8 @@ export type PressArticle = {
   source: string;
   date: string;
   url: string;
-  /** 기사에 실린 사진 (public/ 기준 경로) */
-  photo: string;
+  /** 기사에 실린 사진 (public/ 기준 경로 또는 관리자 페이지에서 올린 Cloudinary 주소) */
+  photo?: string;
   /** "contain": 포스터·책 표지처럼 잘리면 안 되는 사진 / "top": 세로 사진의 위쪽(얼굴)을 보여줌 */
   fit?: "contain" | "top";
   /** 홈 화면에 보여줄 기사 */
@@ -12,9 +12,9 @@ export type PressArticle = {
 };
 
 /**
- * 언론에 비친 열방교회 — /news/press 에 전부, 홈 화면에는 featured 만 나옵니다. (최신순)
- * 누르면 신문사 원문이 새 창으로 열립니다. 제목과 날짜는 원문 그대로입니다.
- * 새 기사는 맨 위에 추가하고 사진은 public/press 에 넣으세요. (2026.12 코람데오닷컴 검색 기준)
+ * 언론보도 처음 자료 (2026.12 코람데오닷컴 검색 기준, 제목과 날짜는 원문 그대로)
+ * 새 기사는 여기가 아니라 관리자 페이지 > 언론보도에서 등록합니다.
+ * 이 목록은 `npm run db:seed-press` 로 DB에 옮길 때, 그리고 DB에 기사가 하나도 없을 때만 씁니다.
  */
 export const pressArticles: PressArticle[] = [
   {

@@ -4,13 +4,10 @@ import { HeroSlider } from "@/components/HeroSlider";
 import { PressCard } from "@/components/PressCard";
 import { Reveal } from "@/components/Reveal";
 import { SermonThumbnail } from "@/components/SermonThumbnail";
-import { pressArticles } from "@/config/press";
 import { site, worship } from "@/config/site";
-import { getFeaturePhotos, getNotices } from "@/lib/data";
+import { getFeaturePhotos, getNotices, getPressArticles } from "@/lib/data";
 import { getSermonLinks, type SermonLinkPreview } from "@/lib/youtube";
 import { formatDateShort } from "@/lib/format";
-
-const featuredPress = pressArticles.filter((a) => a.featured);
 
 /**
  * 홈 화면 (DESIGN-apple.md: 밝은 타일 ↔ 어두운 타일이 번갈아 나오고, 색이 바뀌는 것 자체가 구분선)
@@ -22,7 +19,9 @@ const featuredPress = pressArticles.filter((a) => a.featured);
  * 5. 예배 안내                      (어두운 타일)
  */
 export default async function HomePage() {
-  const [notices, slides, sermonLinks] = await Promise.all([getNotices(5), getFeaturePhotos(), getSermonLinks()]);
+  const [notices, slides, sermonLinks, press] = await Promise.all([getNotices(5), getFeaturePhotos(), getSermonLinks(), getPressArticles()]);
+  // 관리자 페이지에서 "메인 화면에 보이기"를 켠 기사 중 최신 3건
+  const featuredPress = press.filter((a) => a.featured).slice(0, 3);
   // 메인 화면에는 주일오전예배 설교만 보여줍니다. (다른 예배는 설교 다시보기 페이지에서)
   const sundayLink = sermonLinks.find((l) => l.key === "sundayMorning");
 
@@ -33,7 +32,7 @@ export default async function HomePage() {
       {/* 설교 다시보기 (관리자 설정의 주일오전예배 링크) */}
       {sundayLink && <SundaySermon {...sundayLink} />}
 
-      {/* 1. 언론에 비친 열방교회 (src/config/press.ts 의 featured 기사) */}
+      {/* 1. 언론에 비친 열방교회 (관리자 페이지 > 언론보도) */}
       {featuredPress.length > 0 && (
         <Tile tone="parchment" title="언론에 비친 열방교회">
           <ul className="grid gap-5 md:grid-cols-3">

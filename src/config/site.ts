@@ -102,7 +102,6 @@ export const navItems = [
     eyebrow: "About",
     children: [
       { href: "/about", label: "교회 소개" },
-      { href: "/about/pastor", label: "담임목사" },
       { href: "/about/people", label: "섬기는 분들" },
       { href: "/about/history", label: "연혁" },
     ],
@@ -199,30 +198,75 @@ export const worship: { group: string; services: WorshipService[] }[] = [
 ];
 
 /**
- * 섬기는 분들 — 담임목사(site.pastor)는 /about/pastor 에 따로 소개합니다.
+ * 원로목사 (섬기는 분들 > 원로목사 탭)
+ * 약력·저서는 공개 자료에서 확인한 내용입니다. (2026.12 조사) 목사님께 확인받은 내용으로 고쳐 주세요.
+ * - 약력: 코람데오닷컴 idxno=29209(은퇴), 9796(저자 소개), 29219(SFC), 7662(노회장), 9501(총회 SFC), 14896(쉐마)
+ * - 저서: 예스24 · 알라딘 서지 정보, 크리스천투데이 news/347126 (2022 출판 감사예배), 코람데오닷컴 4045 · 28295
+ *   ※ 서점의 『한국정부론』 등은 동명이인의 책입니다.
+ */
+export const elder: {
+  name: string;
+  title: string;
+  photo: string;
+  summary: string;
+  bio: { period: string; text: string }[];
+  /** 표지는 public/books, 누르면 url(서점 또는 소개 기사)이 새 창으로 열립니다 */
+  books: { title: string; sub: string; year?: string; cover: string; url: string }[];
+  /** 표지를 찾지 못한 교재 */
+  otherBooks: string[];
+} = {
+  name: "안병만",
+  title: "원로목사",
+  photo: "/people/ahn-byungman.jpg",
+  summary:
+    "2000년 열방교회를 개척하여 다음세대 교육과 열방 선교의 터를 닦았습니다. 킹스키즈 영어선교원과 어린이집을 열고, 열방쉐마초등학교를 설립했습니다.",
+  bio: [
+    { period: "학력", text: "고신대학교 · 고려신학대학원 졸업" },
+    { period: "학력", text: "영국 위클리프 대학 (선교학)" },
+    { period: "학력", text: "남아프리카공화국 포체프스트룸 대학교 신학석사 (Th.M.) · 신학박사 (Th.D.)" },
+    { period: "1984 – 1990", text: "경남지역 학생신앙운동(SFC) 간사" },
+    { period: "1997", text: "귀국 후 부산 수정교회 담임목사" },
+    { period: "2000 – 2025", text: "열방교회 개척, 담임목사" },
+    { period: "2016", text: "열방쉐마초등학교 설립" },
+    { period: "2025", text: "열방교회 원로목사 추대" },
+    { period: "교육", text: "고려신학대학원 · 백석대학교 신학대학원 강사 (설교학)" },
+    { period: "교육", text: "쉐마교육연구원 본부장" },
+    { period: "교단", text: "고신 수도남노회장 · 총회 SFC 지도위원장" },
+    { period: "사역", text: "미래교회포럼 사무총장 · 코람데오닷컴 운영위원장" },
+  ],
+  books: [
+    { title: "하나님의 기쁨, 나의 기쁨", sub: "빌립보서 강해 · SFC출판부", year: "2025", cover: "/books/joy-of-god.jpg", url: "https://www.yes24.com/product/goods/145628395" },
+    { title: "존 스토트 설교의 원리와 방법", sub: "한영합본 · SFC출판부", year: "2022", cover: "/books/john-stott.jpg", url: "https://www.yes24.com/product/goods/109006543" },
+    { title: "하나님의 아들 예수 그리스도", sub: "마가복음 강해 4 · 도서출판 영문", year: "2022", cover: "/books/mark-4.jpg", url: "https://www.yes24.com/product/goods/108943079" },
+    { title: "인성교육 노하우", sub: "쉐마교육 스터디북", year: "2019", cover: "/books/shema-character.jpg", url: "https://www.kscoramdeo.com/news/articleView.html?idxno=14896" },
+    { title: "신앙명가 이렇게 세워라", sub: "쉐마교육 스터디북", year: "2019", cover: "/books/shema-family.jpg", url: "https://www.kscoramdeo.com/news/articleView.html?idxno=14896" },
+    { title: "부모여, 자녀를 제자 삼아라", sub: "쉐마교육 스터디북", year: "2019", cover: "/books/shema-disciple.jpg", url: "https://www.kscoramdeo.com/news/articleView.html?idxno=14896" },
+    { title: "하나님의 사랑", sub: "요한일서 강해 · 도서출판 영문", year: "2016", cover: "/books/love-of-god.jpg", url: "https://www.yes24.com/product/goods/28880929" },
+    { title: "하나님의 계명", sub: "마가복음 강해 3 · 도서출판 영문", year: "2015", cover: "/books/mark-3.jpg", url: "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=67259960" },
+    { title: "하나님의 나라", sub: "마가복음 강해 2 · 도서출판 영문", year: "2013", cover: "/books/mark-2.jpg", url: "https://www.yes24.com/product/goods/8823699" },
+    { title: "하나님의 복음", sub: "마가복음 강해 1 · 도서출판 영문", year: "2012", cover: "/books/mark-1.jpg", url: "https://www.yes24.com/product/goods/6976718" },
+    { title: "맛 설교학", sub: "프리칭아카데미", cover: "/books/taste-homiletics.jpg", url: "https://www.kscoramdeo.com/news/articleView.html?idxno=4045" },
+    { title: "하나님의 마음", sub: "요한일서 강해 · 프리칭아카데미", year: "2010", cover: "/books/heart-of-god.jpg", url: "https://www.yes24.com/product/goods/3920345" },
+    { title: "아름다운 만남", sub: "양육 교재 · 프리칭아카데미", year: "2007", cover: "/books/beautiful-meeting.jpg", url: "https://www.yes24.com/product/goods/2603158" },
+    { title: "아름다운 성숙", sub: "양육 교재 · 프리칭아카데미", year: "2006", cover: "/books/beautiful-maturity.jpg", url: "https://www.yes24.com/product/goods/2151429" },
+  ],
+  otherBooks: ["아름다운 가족", "고난교육", "쉐마: 구약의 지상명령", "쉐마 부모교육 2020"],
+};
+
+/**
+ * 전도사 (섬기는 분들 > 전도사 탭) — 담임목사는 위의 site.pastor
  * photo: public/ 기준 3:4 증명사진 · summary: 한두 줄 소개 (주보·기사에서 확인된 내용)
  */
-export const people: { group: "원로목사" | "교역자"; role: string; name: string; photo?: string; summary?: string }[] = [
+export const evangelists: { role: string; name: string; photo?: string; summary?: string }[] = [
   {
-    group: "원로목사",
-    role: "원로목사",
-    name: "안병만",
-    photo: "/people/ahn-byungman.jpg",
-    summary:
-      "2000년 열방교회를 개척하여 다음세대 교육과 열방 선교의 터를 닦았습니다. 킹스키즈 영어선교원과 어린이집을 열고, 열방쉐마초등학교를 설립했습니다.",
-  },
-  {
-    group: "교역자",
-    role: "전도사",
-    name: "박지은",
-    photo: "/people/park-jieun.jpg",
-    summary: "주일찬양예배를 인도하고 말씀을 전합니다.",
-  },
-  {
-    group: "교역자",
     role: "전도사",
     name: "박병민",
     photo: "/people/park-byungmin.jpg",
+  },
+  {
+    role: "전도사",
+    name: "박지은",
+    photo: "/people/park-jieun.jpg",
   },
 ];
 

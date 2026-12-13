@@ -1,15 +1,13 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import { site } from "@/config/site";
+import { Bio } from "./Bio";
 
-export const metadata: Metadata = { title: "담임목사" };
-
-export default function PastorPage() {
+/** 담임목사 탭: 인사말 + 약력 */
+export function PastorProfile() {
   const { pastor } = site;
 
   return (
     <div className="space-y-20">
-      {/* 인사말: 사진 + 글 */}
       <section className="grid items-start gap-10 md:grid-cols-[minmax(0,18rem)_1fr] md:gap-14">
         <div className="md:sticky md:top-28">
           <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-surface">
@@ -35,18 +33,7 @@ export default function PastorPage() {
         </div>
       </section>
 
-      {/* 약력 */}
-      <section className="rounded-2xl bg-surface p-6 md:p-10">
-        <h2 className="text-[28px] leading-[1.14] font-semibold">약력</h2>
-        <ul className="mt-6 divide-y divide-line border-t border-line">
-          {pastor.bio.map((b) => (
-            <li key={b.text} className="grid gap-1 py-4 sm:grid-cols-[7rem_1fr] sm:gap-6">
-              <span className="text-sm font-semibold text-muted tabular-nums sm:text-[15px]">{b.period}</span>
-              <span>{b.text}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <Bio items={pastor.bio} />
     </div>
   );
 }

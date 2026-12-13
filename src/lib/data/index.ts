@@ -1,9 +1,10 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { collections, parseId, toAlbum, toNotice, toSermon } from "@/lib/db/documents";
-import type { AlbumDoc, NoticeDoc, SermonDoc } from "@/lib/db/documents";
+import { collections, parseId, toAlbum, toNotice, toPressArticle, toSermon } from "@/lib/db/documents";
+import type { AlbumDoc, NoticeDoc, PressDoc, SermonDoc } from "@/lib/db/documents";
 import { getDb, isDbConfigured } from "@/lib/db/mongodb";
 import type { Album, Notice, Sermon } from "@/lib/types";
+import { pressArticles, type PressArticle } from "@/config/press";
 import { sermonServices, site, type SermonServiceKey } from "@/config/site";
 import * as mock from "./mock";
 
@@ -22,6 +23,7 @@ export const tags = {
   sermons: "sermons",
   notices: "notices",
   albums: "albums",
+  press: "press",
   settings: "settings",
 } as const;
 
@@ -128,6 +130,21 @@ export async function getAlbum(id: string): Promise<Album | null> {
   const db = await getDb();
   const doc = await db.collection<AlbumDoc>(collections.albums).findOne({ _id });
   return doc && toAlbum(doc);
+}
+
+// ── 언론보도 ──────────────────────────────────────────
+
+/** 최신순. DB에 기사가 하나도 없으면(옮기기 전) 처음 자료(config/press.ts)를 보여줍니다. */
+export async function getPressArticles(): Promise<PressArticle[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(tags.press);
+
+  if (!isDbConfigured()) return pressArticles;
+
+  const db = await getDb();
+  const docs = await db.collection<PressDoc>(collections.press).find().sort({ date: -1, _id: -1 }).toArray();
+  return docs.length > 0 ? docs.map(toPressArticle) : pressArticles;
 }
 
 // ── 상세 페이지 빌드용 ────────────────────────────────

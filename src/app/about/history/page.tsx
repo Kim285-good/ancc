@@ -10,8 +10,7 @@ const history = [
   { year: "2009", events: ["킹스키즈 영어선교원 개원 (3.6)"] },
   { year: "2012", events: ["열방킹스키즈 어린이집 개원 (4.1)"] },
   { year: "2016", events: ["열방쉐마초등학교 개교 (3.2)"] },
-  { year: "2018", events: ["쉐마초등학교, 미국 TRCS · CBC와 MOU 체결 (10월)"] },
-  { year: String(site.motto.year), events: [`표어 “${site.motto.text}” (${site.motto.verse})`, `${site.pastor.title} ${site.pastor.name}`] },
+  { year: "2018", events: ["쉐마초등학교, 미국 TRCS · CBC와 MOU 체결 (10월)"] }
 ];
 
 export default function HistoryPage() {
