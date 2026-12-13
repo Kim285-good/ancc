@@ -17,7 +17,7 @@ export type UserRole = "member" | "admin";
 export type UserDoc = {
   name: string;
   email?: string; // 소문자로 저장
-  emailVerifiedAt?: Date; // 이메일 인증 시각 (이메일을 바꾸면 지워짐)
+  emailVerifiedAt?: Date; // 이메일 인증 시각
   phone?: string; // 010-1234-5678
   address?: { zonecode: string; address: string; detail?: string };
   birthDate?: string; // YYYY-MM-DD
@@ -75,7 +75,7 @@ export const toSessionUser = (doc: WithId<UserDoc>): SessionUser => ({
   needsEmailVerification: needsEmailVerification(doc),
 });
 
-const normalizeEmail = (email: string) => email.trim().toLowerCase();
+export const normalizeEmail = (email: string) => email.trim().toLowerCase();
 const isDuplicateKey = (err: unknown) =>
   typeof err === "object" && err !== null && "code" in err && err.code === 11000;
 const toObjectId = (id: string) => (ObjectId.isValid(id) && id.length === 24 ? new ObjectId(id) : null);
@@ -225,30 +225,34 @@ export async function findSocialUser(account: SocialAccount): Promise<SessionUse
 
 /**
  * 회원 정보 수정. photo 를 주면 사진도 바꿉니다.
- * 이메일이 바뀌면 인증 상태를 지웁니다.
+ * 이메일은 여기서 바꾸지 않습니다. 새 주소를 인증하면 changeEmail 이 바꿉니다.
  */
 export async function updateProfile(id: string, input: ProfileInput, photo?: UploadedImage) {
   const col = await users();
   const _id = toObjectId(id);
-  const before = _id && (await col.findOne({ _id }));
+  const fields: Partial<ReturnType<typeof profileFields>> = profileFields(input);
+  delete fields.email;
+  const before =
+    _id && (await col.findOneAndUpdate({ _id }, { $set: { ...fields, ...(photo && { photo }), updatedAt: new Date() } }));
   if (!before) throw new Error("회원을 찾을 수 없습니다.");
+  return { oldPhoto: photo ? before.photo : undefined };
+}
 
-  const fields = profileFields(input);
-  const emailChanged = fields.email !== before.email;
+/** 인증을 마친 새 이메일로 바꿉니다. */
+export async function changeEmail(id: string, email: string) {
+  const _id = toObjectId(id);
+  if (!_id) return false;
+  const now = new Date();
   try {
-    await col.updateOne(
-      { _id: before._id },
-      {
-        $set: { ...fields, ...(photo && { photo }), updatedAt: new Date() },
-        ...(emailChanged && { $unset: { emailVerifiedAt: "" } }),
-      },
+    const r = await (await users()).updateOne(
+      { _id },
+      { $set: { email: normalizeEmail(email), emailVerifiedAt: now, updatedAt: now } },
     );
+    return r.matchedCount === 1;
   } catch (err) {
     if (isDuplicateKey(err)) throw new EmailTakenError();
     throw err;
   }
-  const verificationNeeded = emailChanged && needsEmailVerification({ ...before, email: fields.email, emailVerifiedAt: undefined });
-  return { verificationNeeded, oldPhoto: photo ? before.photo : undefined };
 }
 
 /** 비밀번호 변경·설정 (현재 비밀번호 확인은 호출하는 쪽에서) */

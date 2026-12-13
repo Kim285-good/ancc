@@ -7,13 +7,18 @@ import { getDb } from "@/lib/db/mongodb";
  * 메일로 보내는 일회용 토큰 (collection: tokens)
  * - reset: 비밀번호 재설정 (1시간)
  * - verify: 이메일 인증 (24시간)
+ * - change: 이메일 변경. email 은 바꿀 새 주소이며, 인증할 때까지 회원의 이메일은 그대로입니다. (24시간)
  * DB에는 토큰 원문이 아니라 해시만 저장하고, 만료되면 MongoDB TTL 인덱스가 자동으로 지웁니다.
  */
-export type TokenType = "reset" | "verify";
+export type TokenType = "reset" | "verify" | "change";
 
 type TokenDoc = { type: TokenType; userId: ObjectId; email: string; hash: string; expiresAt: Date; createdAt: Date };
 
-const TTL_MS: Record<TokenType, number> = { reset: 60 * 60 * 1000, verify: 24 * 60 * 60 * 1000 };
+const TTL_MS: Record<TokenType, number> = {
+  reset: 60 * 60 * 1000,
+  verify: 24 * 60 * 60 * 1000,
+  change: 24 * 60 * 60 * 1000,
+};
 
 let indexesReady: Promise<unknown> | undefined;
 async function tokens() {
@@ -57,7 +62,13 @@ export async function consumeToken(type: TokenType, token: string) {
   return doc ? { userId: doc.userId.toHexString(), email: doc.email } : null;
 }
 
-/** 회원의 토큰 전체 삭제 (탈퇴 등) */
-export async function deleteUserTokens(userId: string) {
-  await (await tokens()).deleteMany({ userId: new ObjectId(userId) });
+/** 인증을 기다리는 새 이메일 (없거나 만료됐으면 null) */
+export async function getPendingEmail(userId: string) {
+  const doc = await (await tokens()).findOne({ type: "change", userId: new ObjectId(userId), expiresAt: { $gt: new Date() } });
+  return doc?.email ?? null;
+}
+
+/** 회원의 토큰 삭제. type 을 주지 않으면 전부 (탈퇴, 이메일 변경 완료) */
+export async function deleteUserTokens(userId: string, type?: TokenType) {
+  await (await tokens()).deleteMany({ userId: new ObjectId(userId), ...(type && { type }) });
 }

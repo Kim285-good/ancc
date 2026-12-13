@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { socialProviders } from "@/auth";
 import { memberPhotoPath } from "@/lib/auth/photo";
 import { requireUser } from "@/lib/auth/session";
+import { getPendingEmail } from "@/lib/auth/tokens";
 import { getUser, needsEmailVerification } from "@/lib/auth/users";
 import { DeleteAccount } from "./DeleteAccount";
 import { LinkedAccounts } from "./LinkedAccounts";
@@ -33,6 +34,8 @@ const PROVIDER_NAMES: Record<string, string> = { kakao: "카카오", naver: "네
 
 function noticeFrom(sp: Record<string, string | string[] | undefined>) {
   if (sp.verified === "1") return { ok: true, text: "이메일 인증이 완료되었습니다." };
+  if (sp.verified === "changed") return { ok: true, text: "이메일이 변경되었습니다." };
+  if (sp.verified === "taken") return { ok: false, text: "이미 다른 회원이 사용 중인 이메일이라 변경하지 못했습니다." };
   if (sp.verified === "0") return { ok: false, text: "인증 링크가 만료되었거나 잘못되었습니다. 인증 메일을 다시 받아 주세요." };
   if (typeof sp.linked === "string") return { ok: true, text: `${PROVIDER_NAMES[sp.linked] ?? sp.linked} 계정이 연결되었습니다.` };
   if (sp.unlinked === "1") return { ok: true, text: "계정 연결을 해제했습니다." };
@@ -43,6 +46,7 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
   const me = await requireUser("/account");
   const doc = await getUser(me.id);
   if (!doc) redirect("/login");
+  const pendingEmail = await getPendingEmail(me.id);
   const notice = noticeFrom(await searchParams);
 
   const linked = new Set(doc.accounts.map((a) => a.provider));
@@ -61,7 +65,11 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
         </p>
       )}
 
-      {doc.email && needsEmailVerification(doc) && <VerifyEmailNotice email={doc.email} />}
+      {pendingEmail ? (
+        <VerifyEmailNotice key={pendingEmail} email={pendingEmail} change />
+      ) : (
+        doc.email && needsEmailVerification(doc) && <VerifyEmailNotice key={doc.email} email={doc.email} />
+      )}
 
       <Card title="회원 정보">
         <ProfileForm

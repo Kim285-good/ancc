@@ -7,15 +7,16 @@ import { clearLinkIntent, setLinkIntent } from "@/lib/auth/link-intent";
 import { uploadProfilePhoto } from "@/lib/auth/photo";
 import { MAX_VEHICLES, normalizePlate, PLATE_RE } from "@/lib/auth/profile";
 import { requireUser } from "@/lib/auth/session";
-import { deleteUserTokens } from "@/lib/auth/tokens";
+import { deleteUserTokens, getPendingEmail } from "@/lib/auth/tokens";
 import {
   checkPassword,
   deleteUser,
-  EmailTakenError,
+  findUserByEmail,
   getUser,
   LastAdminError,
   LastLoginMethodError,
   needsEmailVerification,
+  normalizeEmail,
   setPassword,
   unlinkAccount,
   addVehicle,
@@ -31,19 +32,27 @@ import {
   type ProfileErrors,
   type SignupValues,
 } from "@/lib/auth/validation";
-import { sendVerificationEmail } from "@/lib/auth/verify-email";
+import { sendEmailChange, sendVerificationEmail } from "@/lib/auth/verify-email";
 import { deleteImage, isCloudinaryConfigured } from "@/lib/cloudinary";
 
 /* ───────────────────────── 회원 정보 수정 ───────────────────────── */
 
 export type ProfileState =
-  | { values?: SignupValues; errors?: ProfileErrors; message?: string; saved?: boolean; verificationSent?: boolean }
+  | { values?: SignupValues; errors?: ProfileErrors; message?: string; saved?: boolean; emailChange?: { email: string; sent: boolean } }
   | undefined;
 
 export async function updateMyProfile(_prev: ProfileState, form: FormData): Promise<ProfileState> {
   const me = await requireUser("/account");
   const { values, profile, photo, errors, ok } = validateProfile(form, { agree: false });
   if (!ok) return { values, errors };
+
+  const doc = await getUser(me.id);
+  if (!doc) redirect("/login");
+  const newEmail = normalizeEmail(values.email);
+  const emailChanged = newEmail !== doc.email;
+  if (emailChanged && (await findUserByEmail(newEmail))) {
+    return { values, errors: { email: "이미 다른 회원이 사용 중인 이메일입니다." } };
+  }
 
   let uploaded;
   if (photo) {
@@ -57,15 +66,15 @@ export async function updateMyProfile(_prev: ProfileState, form: FormData): Prom
     result = await updateProfile(me.id, profile, uploaded ?? undefined);
   } catch (err) {
     if (uploaded) await deleteImage(uploaded.publicId);
-    if (err instanceof EmailTakenError) return { values, errors: { email: "이미 다른 회원이 사용 중인 이메일입니다." } };
     console.error(err);
     return { values, message: "저장 중 문제가 발생했습니다. 잠시 후 다시 시도해 주세요." };
   }
 
   if (result.oldPhoto) await deleteImage(result.oldPhoto.publicId); // 바꾸기 전 사진 정리
-  const verificationSent = result.verificationNeeded && (await sendVerificationEmail(me.id, profile.email.toLowerCase()));
+  // 이메일은 새 주소로 보낸 링크를 눌러야 바뀝니다.
+  const emailChange = emailChanged ? { email: newEmail, sent: await sendEmailChange(me.id, newEmail) } : undefined;
   await unstable_update({}); // 헤더의 이름 등 세션 정보 갱신
-  return { values, saved: true, verificationSent };
+  return { values, saved: true, emailChange };
 }
 
 /* ───────────────────────── 비밀번호 ───────────────────────── */
@@ -100,6 +109,15 @@ export async function changeMyPassword(_prev: PasswordState, form: FormData): Pr
 
 export async function resendVerification(): Promise<{ sent: boolean; message: string }> {
   const me = await requireUser("/account");
+  const pendingEmail = await getPendingEmail(me.id);
+  if (pendingEmail) {
+    const sent = await sendEmailChange(me.id, pendingEmail);
+    if (!sent) revalidatePath("/account");
+    return sent
+      ? { sent, message: `${pendingEmail} 로 인증 메일을 보냈습니다. 메일함을 확인해 주세요.` }
+      : { sent, message: "메일을 보내지 못했습니다. 잠시 후 다시 시도해 주세요." };
+  }
+
   const doc = await getUser(me.id);
   if (!doc?.email) return { sent: false, message: "등록된 이메일이 없습니다." };
   if (!needsEmailVerification(doc)) return { sent: false, message: "이메일 인증이 필요하지 않습니다." };
@@ -107,6 +125,13 @@ export async function resendVerification(): Promise<{ sent: boolean; message: st
   return sent
     ? { sent, message: `${doc.email} 로 인증 메일을 보냈습니다. 메일함을 확인해 주세요.` }
     : { sent, message: "메일을 보내지 못했습니다. 잠시 후 다시 시도해 주세요." };
+}
+
+/** 인증하지 않은 이메일 변경을 취소합니다. (보낸 링크도 쓸 수 없게 됩니다) */
+export async function cancelEmailChange() {
+  const me = await requireUser("/account");
+  await deleteUserTokens(me.id, "change");
+  revalidatePath("/account");
 }
 
 /* ───────────────────────── 소셜 계정 연결 ───────────────────────── */
