@@ -1,20 +1,25 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { HeroSlider } from "@/components/HeroSlider";
+import { PressCard } from "@/components/PressCard";
 import { Reveal } from "@/components/Reveal";
 import { SermonThumbnail } from "@/components/SermonThumbnail";
+import { pressArticles } from "@/config/press";
 import { site, worship } from "@/config/site";
 import { getFeaturePhotos, getNotices } from "@/lib/data";
 import { getSermonLinks, type SermonLinkPreview } from "@/lib/youtube";
 import { formatDateShort } from "@/lib/format";
 
+const featuredPress = pressArticles.filter((a) => a.featured);
+
 /**
  * 홈 화면 (DESIGN-apple.md: 밝은 타일 ↔ 어두운 타일이 번갈아 나오고, 색이 바뀌는 것 자체가 구분선)
  * 0. 사진 슬라이드 + 표어, 주일오전예배 설교 (링크가 있을 때)
- * 1. 처음 오셨나요?                 (흰색)
- * 2. 이번 주 소식                   (파치먼트)
- * 3. 사진첩                         (흰색)
- * 4. 예배 안내                      (어두운 타일)
+ * 1. 언론에 비친 열방교회            (파치먼트)
+ * 2. 처음 오셨나요?                 (흰색)
+ * 3. 이번 주 소식                   (파치먼트)
+ * 4. 사진첩                         (흰색)
+ * 5. 예배 안내                      (어두운 타일)
  */
 export default async function HomePage() {
   const [notices, slides, sermonLinks] = await Promise.all([getNotices(5), getFeaturePhotos(), getSermonLinks()]);
@@ -28,7 +33,23 @@ export default async function HomePage() {
       {/* 설교 다시보기 (관리자 설정의 주일오전예배 링크) */}
       {sundayLink && <SundaySermon {...sundayLink} />}
 
-      {/* 1. 처음 오셨나요? */}
+      {/* 1. 언론에 비친 열방교회 (src/config/press.ts 의 featured 기사) */}
+      {featuredPress.length > 0 && (
+        <Tile tone="parchment" title="언론에 비친 열방교회">
+          <ul className="grid gap-5 md:grid-cols-3">
+            {featuredPress.map((a, i) => (
+              <Reveal as="li" key={a.url} delay={i * 120}>
+                <PressCard article={a} sizes="(min-width: 768px) 33vw, 100vw" />
+              </Reveal>
+            ))}
+          </ul>
+          <Reveal className="mt-10">
+            <Pill href="/news/press">기사 전체보기</Pill>
+          </Reveal>
+        </Tile>
+      )}
+
+      {/* 2. 처음 오셨나요? */}
       <Tile title="처음 오셨나요?" tagline="열방교회에 오신 것을 환영합니다.">
         <ul className="grid gap-5 sm:grid-cols-3">
           {[
@@ -47,7 +68,7 @@ export default async function HomePage() {
         </ul>
       </Tile>
 
-      {/* 2. 이번 주 소식 */}
+      {/* 3. 이번 주 소식 */}
       <Tile tone="parchment" title="이번 주 소식" tagline="교회 소식과 공지사항을 확인하세요." href="/news" linkLabel="공지사항 전체보기">
         <div className="mx-auto max-w-3xl rounded-2xl border border-line bg-white px-6 py-2 text-left">
           {notices.length === 0 ? (
@@ -68,14 +89,14 @@ export default async function HomePage() {
         </div>
       </Tile>
 
-      {/* 3. 사진첩 */}
+      {/* 4. 사진첩 */}
       <Tile title="사진첩" tagline="예배와 모임, 행사의 순간들.">
         <Reveal>
           <Pill href="/news/gallery">사진첩 바로가기</Pill>
         </Reveal>
       </Tile>
 
-      {/* 4. 예배 안내 */}
+      {/* 5. 예배 안내 */}
       <Tile tone="dark" title="예배 안내" tagline="모일 때마다 예배와 기도, 찬양으로." href="/worship" linkLabel="예배 안내 자세히">
         <div className="grid gap-px overflow-hidden rounded-2xl bg-white/10 text-left lg:grid-cols-2">
           {worship.map((group, i) => (
@@ -167,7 +188,7 @@ function Pill({ href, children, variant = "primary", dark }: { href: string; chi
 /** 사진 바로 아래: 주일오전예배 영상 썸네일(누르면 유튜브 새 창) + 영상 제목(유튜브에서 가져옴) + 성경봉독 · 설교자(관리자 입력) */
 function SundaySermon({ label, link, detail }: { label: string; link: SermonLinkPreview; detail: string }) {
   return (
-    <section className="container-page pt-6 md:pt-8">
+    <section className="container-page py-6 md:py-8">
       <Reveal className="grid items-center gap-5 rounded-2xl bg-surface p-4 sm:grid-cols-[minmax(0,22rem)_1fr] md:gap-10 md:p-5">
         <SermonThumbnail label={label} link={link} sizes="(min-width: 640px) 22rem, 100vw" />
         <div className="px-1 pb-2 sm:pb-0">

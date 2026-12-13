@@ -185,3 +185,11 @@ a.rounded-xl:active {
     opacity 700ms ease-out,
     translate 900ms cubic-bezier(0.16, 1, 0.3, 1);
 }
+
+/* 화면 오른쪽 스크롤바 숨김 (스크롤은 그대로 됩니다) */
+html {
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar {
+  display: none; /* 구형 Safari */
+}
