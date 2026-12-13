@@ -24,7 +24,7 @@ export type UserDoc = {
   gender?: Gender;
   position?: Position; // 직분
   mokjang?: Mokjang; // 소속 목장 (가입·정보 수정 시 필수. 이 필드가 생기기 전 가입한 회원은 비어 있을 수 있음)
-  photo?: UploadedImage; // 증명사진 (Cloudinary, 비공개)
+  photo?: UploadedImage; // 증명사진 (선택, Cloudinary, 비공개)
   vehicles?: Vehicle[]; // 등록 차량 (교회 주차 관리용, 최대 MAX_VEHICLES 대)
   passwordHash?: string;
   role: UserRole;
@@ -115,13 +115,13 @@ export async function findUserByEmail(email: string) {
 /* ───────────────────────── 가입 ───────────────────────── */
 
 /** 이메일 회원가입. 새 회원 id 를 돌려줍니다. */
-export async function createEmailUser(input: ProfileInput & { photo: UploadedImage; password: string }) {
+export async function createEmailUser(input: ProfileInput & { photo?: UploadedImage; password: string }) {
   const col = await users();
   const now = new Date();
   try {
     const { insertedId } = await col.insertOne({
       ...profileFields(input),
-      photo: input.photo,
+      ...(input.photo && { photo: input.photo }),
       passwordHash: await hashPassword(input.password),
       role: "member",
       accounts: [],
@@ -137,7 +137,7 @@ export async function createEmailUser(input: ProfileInput & { photo: UploadedIma
 
 /** 소셜 회원가입: 추가 정보 입력 화면에서 필수 정보를 받은 뒤 호출합니다. */
 export async function createSocialUser(
-  input: ProfileInput & { account: SocialAccount; photo: UploadedImage },
+  input: ProfileInput & { account: SocialAccount; photo?: UploadedImage },
 ): Promise<{ user: SessionUser; created: boolean }> {
   const col = await users();
   const account = { provider: input.account.provider, providerAccountId: input.account.providerAccountId };
@@ -149,7 +149,7 @@ export async function createSocialUser(
   const now = new Date();
   const doc: UserDoc = {
     ...profileFields(input),
-    photo: input.photo,
+    ...(input.photo && { photo: input.photo }),
     role: "member",
     accounts: [account],
     privacyAgreedAt: now,

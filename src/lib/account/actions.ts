@@ -42,7 +42,7 @@ export type ProfileState =
 
 export async function updateMyProfile(_prev: ProfileState, form: FormData): Promise<ProfileState> {
   const me = await requireUser("/account");
-  const { values, profile, photo, errors, ok } = validateProfile(form, { photo: "optional", agree: false });
+  const { values, profile, photo, errors, ok } = validateProfile(form, { agree: false });
   if (!ok) return { values, errors };
 
   let uploaded;

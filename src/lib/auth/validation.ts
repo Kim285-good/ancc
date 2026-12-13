@@ -42,20 +42,19 @@ function birthDateError(value: string) {
   if (value < "1900-01-01" || date.getTime() > Date.now()) return "올바른 생년월일을 입력해 주세요.";
 }
 
-function photoError(photo: FormDataEntryValue | null) {
-  if (!(photo instanceof File) || photo.size === 0) return "증명사진을 올려 주세요.";
+function photoError(photo: File) {
   if (!PHOTO_TYPES.includes(photo.type)) return "JPG, PNG, WEBP 형식의 사진만 올릴 수 있습니다.";
   if (photo.size > PHOTO_MAX_BYTES) return `사진은 ${PHOTO_MAX_BYTES / 1024 / 1024}MB 이하로 올려 주세요.`;
 }
 
 /**
  * 회원 정보 (이메일 가입·소셜 가입·내 정보 수정 공통)
- * - photo: "required" 면 사진 필수, "optional" 이면 새로 고른 경우에만 검사 (내 정보 수정)
+ * - 증명사진은 선택 항목이라 고른 경우에만 검사합니다.
  * - agree: 개인정보 동의 체크 필요 여부 (가입할 때만)
  */
 export function validateProfile(
   form: FormData,
-  { photo: photoMode = "required", agree: needAgree = true }: { photo?: "required" | "optional"; agree?: boolean } = {},
+  { agree: needAgree = true }: { agree?: boolean } = {},
 ) {
   const values: SignupValues = {
     name: String(form.get("name") ?? "").trim(),
@@ -95,7 +94,7 @@ export function validateProfile(
   if (!(MOKJANGS as readonly string[]).includes(values.mokjang)) errors.mokjang = "소속 목장을 선택해 주세요.";
 
   const hasPhoto = photo instanceof File && photo.size > 0;
-  const photoErr = photoMode === "required" || hasPhoto ? photoError(photo) : undefined;
+  const photoErr = hasPhoto ? photoError(photo) : undefined;
   if (photoErr) errors.photo = photoErr;
 
   if (needAgree && !agree) errors.agree = "개인정보 수집·이용에 동의해 주세요.";
@@ -103,7 +102,7 @@ export function validateProfile(
   return {
     values,
     profile: values as ProfileInput, // ok 일 때만 사용
-    photo: hasPhoto ? (photo as File) : undefined, // 사진을 고르지 않았으면 undefined
+    photo: hasPhoto ? photo : undefined, // 사진을 고르지 않았으면 undefined
     errors,
     ok: Object.keys(errors).length === 0,
   };
@@ -125,8 +124,8 @@ export function validateNewPassword(form: FormData) {
 
 /** 이메일 회원가입: 공통 정보 + 비밀번호 */
 export function validateSignup(form: FormData) {
-  const { errors: profileErrors, photo, ...rest } = validateProfile(form);
+  const { errors: profileErrors, ...rest } = validateProfile(form);
   const { password, errors: passwordErrors } = validateNewPassword(form);
   const errors: SignupErrors = { ...profileErrors, ...passwordErrors };
-  return { ...rest, photo: photo as File, password, errors, ok: Object.keys(errors).length === 0 };
+  return { ...rest, password, errors, ok: Object.keys(errors).length === 0 };
 }

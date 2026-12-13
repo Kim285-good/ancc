@@ -3,7 +3,7 @@
 import { AuthError } from "next-auth";
 import { redirect } from "next/navigation";
 import { auth, signIn, signOut, socialProviders, unstable_update, type SocialProviderId } from "@/auth";
-import { deleteImage, isCloudinaryConfigured } from "@/lib/cloudinary";
+import { deleteImage, isCloudinaryConfigured, type UploadedImage } from "@/lib/cloudinary";
 import { isDbConfigured } from "@/lib/db/mongodb";
 import { clearLinkIntent } from "./link-intent";
 import { uploadProfilePhoto } from "./photo";
@@ -30,16 +30,20 @@ export async function signup(_prev: SignupState, form: FormData): Promise<Signup
   const { values, profile, photo, password, errors, ok } = validateSignup(form);
   if (!ok) return { values, errors };
   if (!isDbConfigured()) return { values, message: NO_DB_MESSAGE };
-  if (!isCloudinaryConfigured()) return { values, message: NO_UPLOAD_MESSAGE };
 
-  const uploaded = await uploadProfilePhoto(photo);
-  if (!uploaded) return { values, message: UPLOAD_FAILED_MESSAGE };
+  // 증명사진은 선택 항목
+  let uploaded: UploadedImage | undefined;
+  if (photo) {
+    if (!isCloudinaryConfigured()) return { values, message: NO_UPLOAD_MESSAGE };
+    uploaded = (await uploadProfilePhoto(photo)) ?? undefined;
+    if (!uploaded) return { values, message: UPLOAD_FAILED_MESSAGE };
+  }
 
   try {
     const userId = await createEmailUser({ ...profile, photo: uploaded, password });
     await sendVerificationEmail(userId, profile.email.toLowerCase());
   } catch (err) {
-    await deleteImage(uploaded.publicId); // 가입이 안 됐으니 올린 사진도 지웁니다.
+    if (uploaded) await deleteImage(uploaded.publicId); // 가입이 안 됐으니 올린 사진도 지웁니다.
     if (err instanceof EmailTakenError) return { values, errors: { email: "이미 가입된 이메일입니다." } };
     console.error(err);
     return { values, message: SIGNUP_FAILED_MESSAGE };
@@ -82,20 +86,25 @@ export async function completeSocialSignup(_prev: SocialSignupState, form: FormD
   if (!account) redirect(session?.user ? "/" : "/login");
 
   const { values, profile, photo, errors, ok } = validateProfile(form);
-  if (!ok || !photo) return { values, errors };
+  if (!ok) return { values, errors };
   if (!isDbConfigured()) return { values, message: NO_DB_MESSAGE };
-  if (!isCloudinaryConfigured()) return { values, message: NO_UPLOAD_MESSAGE };
 
-  const uploaded = await uploadProfilePhoto(photo);
-  if (!uploaded) return { values, message: UPLOAD_FAILED_MESSAGE };
+  // 증명사진은 선택 항목
+  let uploaded: UploadedImage | undefined;
+  if (photo) {
+    if (!isCloudinaryConfigured()) return { values, message: NO_UPLOAD_MESSAGE };
+    uploaded = (await uploadProfilePhoto(photo)) ?? undefined;
+    if (!uploaded) return { values, message: UPLOAD_FAILED_MESSAGE };
+  }
 
   try {
     const { user, created } = await createSocialUser({ ...profile, account, photo: uploaded });
     // 이미 가입돼 있던 경우(중복 제출 등)에는 방금 올린 사진을 쓰지 않으므로 지웁니다.
-    if (!created) await deleteImage(uploaded.publicId);
-    else if (user.email && user.needsEmailVerification) await sendVerificationEmail(user.id, user.email);
+    if (!created) {
+      if (uploaded) await deleteImage(uploaded.publicId);
+    } else if (user.email && user.needsEmailVerification) await sendVerificationEmail(user.id, user.email);
   } catch (err) {
-    await deleteImage(uploaded.publicId);
+    if (uploaded) await deleteImage(uploaded.publicId);
     if (err instanceof EmailTakenError) return { values, errors: { email: "이미 가입된 이메일입니다." } };
     console.error(err);
     return { values, message: SIGNUP_FAILED_MESSAGE };

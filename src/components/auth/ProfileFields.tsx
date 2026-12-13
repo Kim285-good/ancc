@@ -10,7 +10,7 @@ import { PhotoCropDialog } from "./PhotoCropDialog";
 
 /**
  * 이메일 가입·소셜 가입 공통 입력 항목
- * 증명사진 · 이름 · 이메일 · 생년월일 · 성별 · 직분 · 휴대폰 · 주소
+ * 증명사진(선택) · 이름 · 이메일 · 생년월일 · 성별 · 직분 · 휴대폰 · 주소
  * (개인정보 동의는 폼 마지막에 <PrivacyAgree /> 로 따로 넣습니다)
  */
 export function ProfileFields({
@@ -20,7 +20,7 @@ export function ProfileFields({
 }: {
   values?: Partial<SignupValues>;
   errors: ProfileErrors;
-  /** 내 정보 수정: 지금 등록된 사진 주소. 있으면 사진을 새로 고르지 않아도 됩니다. */
+  /** 내 정보 수정: 지금 등록된 사진 주소 */
   currentPhotoUrl?: string;
 }) {
   return (
@@ -128,7 +128,9 @@ function PhotoField({ error, currentUrl }: { error?: string; currentUrl?: string
 
   return (
     <div>
-      <span className="block text-sm font-semibold">증명사진</span>
+      <span className="block text-sm font-semibold">
+        증명사진 <span className="font-normal text-muted">(선택)</span>
+      </span>
       <div className="mt-2 flex items-end gap-4">
         <div
           className={`flex aspect-[3/4] w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl border bg-surface text-xs text-muted ${
@@ -153,7 +155,6 @@ function PhotoField({ error, currentUrl }: { error?: string; currentUrl?: string
                 name="photo"
                 accept={PHOTO_TYPES.join(",")}
                 className="sr-only"
-                required={!currentUrl}
                 aria-invalid={shownError ? true : undefined}
                 aria-describedby={shownError ? "field-photo-error" : "field-photo-hint"}
                 onChange={onChange}

@@ -168,3 +168,20 @@ a.rounded-xl:active {
     transform: translateY(32px);
   }
 }
+
+/* 스크롤하면 차례로 나타나는 효과 (components/Reveal.tsx) */
+[data-reveal="hidden"] {
+  opacity: 0;
+  translate: 0 56px;
+}
+[data-reveal="hidden"][data-from="left"] {
+  translate: -56px 0;
+}
+[data-reveal="hidden"][data-from="right"] {
+  translate: 56px 0;
+}
+[data-reveal="shown"] {
+  transition:
+    opacity 700ms ease-out,
+    translate 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
