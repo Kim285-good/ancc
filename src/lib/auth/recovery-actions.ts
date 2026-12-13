@@ -13,6 +13,9 @@ export type ForgotState = { email?: string; sent?: boolean; message?: string } |
 /**
  * 비밀번호 재설정 메일 요청
  * 가입 여부를 알려주지 않도록, 회원이 없어도 똑같이 "보냈습니다"라고 답합니다.
+ *
+ * 비밀번호 없이 카카오로 로그인하는 회원에게는 설정 링크 대신 카카오 로그인 안내만 보냅니다.
+ * 이메일이 확인되지 않은 값이라, 잘못 입력한 주소의 주인이 링크로 계정에 들어올 수 있기 때문입니다.
  */
 export async function requestPasswordReset(_prev: ForgotState, form: FormData): Promise<ForgotState> {
   const email = String(form.get("email") ?? "").trim();
@@ -22,6 +25,20 @@ export async function requestPasswordReset(_prev: ForgotState, form: FormData): 
   const user = await findUserByEmail(email);
   if (user?.email) {
     try {
+      if (!user.passwordHash && user.accounts.some((a) => a.provider === "kakao")) {
+        await sendEmail({
+          to: user.email,
+          subject: `[${site.name}] 로그인 방법 안내`,
+          ...linkEmail({
+            title: "카카오로 로그인해 주세요",
+            body: "이 계정은 카카오로 가입되어 있어 비밀번호가 없습니다. 로그인 화면에서 카카오 로그인을 이용해 주세요. 비밀번호도 사용하려면 로그인한 뒤 마이페이지에서 설정할 수 있습니다.",
+            buttonLabel: "로그인하러 가기",
+            url: siteUrl("/login"),
+            footer: "본인이 요청하지 않았다면 이 메일을 무시해 주세요.",
+          }),
+        });
+        return { email, sent: true };
+      }
       const token = await createToken("reset", user._id.toHexString(), user.email);
       await sendEmail({
         to: user.email,

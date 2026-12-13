@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
 import { AuthNav } from "@/components/auth/AuthNav";
 import { VerifyEmailBanner } from "@/components/auth/VerifyEmailBanner";
 import { Footer } from "@/components/Footer";
@@ -49,7 +49,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={null}>
           <VerifyEmailBanner />
         </Suspense>
-        <main className="flex-1">{children}</main>
+        {/* 페이지를 옮기면 본문만 부드럽게 바뀝니다 (globals.css 의 page-fade) */}
+        <ViewTransition default="none" update="page-fade">
+          <main className="flex-1">{children}</main>
+        </ViewTransition>
         <Footer linkOverrides={linkOverrides} />
       </body>
     </html>

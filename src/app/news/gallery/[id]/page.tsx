@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ViewTransition } from "react";
 import { getAlbum, getAlbums, staticIdParams } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 
@@ -33,13 +34,23 @@ export default async function AlbumPage({ params }: PageProps<"/news/gallery/[id
         <p className="mt-10 rounded-2xl bg-surface p-10 text-center text-muted">사진이 준비 중입니다.</p>
       ) : (
         <ul className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-3">
-          {album.photos.map((p) => (
-            <li key={p.src} className="relative aspect-square overflow-hidden rounded-xl">
-              <a href={p.src} target="_blank" rel="noreferrer">
-                <Image src={p.src} alt={p.alt} fill sizes="(min-width: 768px) 33vw, 50vw" className="object-cover" />
-              </a>
-            </li>
-          ))}
+          {album.photos.map((p, i) => {
+            const image = <Image src={p.src} alt={p.alt} fill sizes="(min-width: 768px) 33vw, 50vw" className="object-cover" />;
+            return (
+              <li key={p.src} className="relative aspect-square overflow-hidden rounded-xl">
+                <a href={p.src} target="_blank" rel="noreferrer">
+                  {/* 첫 사진은 목록의 표지 사진과 이어지며 움직입니다 */}
+                  {i === 0 ? (
+                    <ViewTransition name={`album-${album.id}`} share="photo-morph" default="none">
+                      {image}
+                    </ViewTransition>
+                  ) : (
+                    image
+                  )}
+                </a>
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

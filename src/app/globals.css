@@ -100,3 +100,58 @@ a.rounded-xl:active {
 .rich-content a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
 .rich-content img { width: 100%; height: auto; border-radius: 18px; margin-block: 1.4em; }
 .rich-content hr { border-color: var(--color-line); margin-block: 2em; }
+
+/*
+ * 페이지 이동 효과 (View Transitions)
+ * - 본문(page-fade)만 부드럽게 바뀌고, 헤더와 모바일 메뉴는 그 위에 고정됩니다.
+ * - 사진첩 표지(photo-morph)는 상세 화면의 첫 사진으로 이어집니다.
+ * - 지원하지 않는 브라우저에서는 효과 없이 바로 이동합니다.
+ */
+::view-transition {
+  pointer-events: none; /* 효과 중에도 누를 수 있게 */
+}
+::view-transition-group(.page-fade) {
+  animation-duration: 0s; /* 본문 높이가 달라도 늘어나거나 밀리지 않게 */
+}
+::view-transition-old(.page-fade),
+::view-transition-new(.page-fade) {
+  height: auto;
+  animation-duration: 200ms;
+  animation-timing-function: ease-out;
+}
+::view-transition-group(.photo-morph) {
+  animation-duration: 350ms;
+  animation-timing-function: ease-in-out;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+}
+::view-transition-old(.photo-morph),
+::view-transition-new(.photo-morph) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+::view-transition-group(mobile-menu) {
+  z-index: 90;
+  animation: none;
+}
+::view-transition-group(site-header) {
+  z-index: 100;
+  animation: none;
+}
+::view-transition-old(mobile-menu),
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(mobile-menu),
+::view-transition-new(site-header) {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

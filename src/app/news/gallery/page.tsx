@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { PhotoPlaceholder } from "@/components/ui";
 import { getAlbums } from "@/lib/data";
 import { formatDateShort } from "@/lib/format";
@@ -23,13 +24,15 @@ export default async function GalleryPage() {
                 <Link href={`/news/gallery/${a.id}`} className="group block">
                   <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
                     {cover ? (
-                      <Image
-                        src={cover.src}
-                        alt={cover.alt}
-                        fill
-                        sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                        className="object-cover transition-transform duration-300 group-hover:scale-105"
-                      />
+                      <ViewTransition name={`album-${a.id}`} share="photo-morph" default="none">
+                        <Image
+                          src={cover.src}
+                          alt={cover.alt}
+                          fill
+                          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                          className="object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                      </ViewTransition>
                     ) : (
                       <PhotoPlaceholder label={a.title} />
                     )}

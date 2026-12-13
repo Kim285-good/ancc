@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { NavLink, type LinkOverrides } from "@/components/NavLink";
 import { navItems, site } from "@/config/site";
 
@@ -42,6 +42,7 @@ export function Header({ auth, mobileAuth, linkOverrides }: { auth?: ReactNode; 
       {/* 주 메뉴 */}
       <div
         className="relative border-b border-black/5 bg-surface/80 backdrop-blur-xl backdrop-saturate-[1.8]"
+        style={{ viewTransitionName: "site-header" }}
         onMouseLeave={() => setMegaOpen(false)}
         onBlur={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget)) setMegaOpen(false);
@@ -128,38 +129,71 @@ export function Header({ auth, mobileAuth, linkOverrides }: { auth?: ReactNode; 
         </div>
       </div>
 
-      {/* 모바일 전체 화면 메뉴 */}
-      {mobileOpen && (
-        <nav id="mobile-menu" aria-label="모바일 메뉴" className="fixed inset-x-0 top-16 bottom-0 overflow-y-auto bg-white md:hidden">
+      {/* 모바일 전체 화면 메뉴: 오른쪽에서 밀려 나옵니다. 닫힌 동안에는 inert 로 포커스·스크린리더에서 제외합니다. */}
+      <div
+        className="pointer-events-none fixed inset-x-0 top-16 bottom-0 overflow-hidden md:hidden"
+        style={{ viewTransitionName: "mobile-menu" }}
+      >
+        <nav
+          id="mobile-menu"
+          aria-label="모바일 메뉴"
+          inert={!mobileOpen}
+          className={`h-full overflow-y-auto overscroll-contain bg-white transition-[translate,visibility] duration-300 ease-out motion-reduce:transition-none ${
+            mobileOpen ? "pointer-events-auto visible translate-x-0" : "invisible translate-x-full"
+          }`}
+        >
           <ul className="container-page divide-y divide-line">
             {navItems.map((item, i) => (
-              <li key={item.href}>
-                <details className="group py-2" open={isActive(item.href)}>
-                  <summary className="flex cursor-pointer list-none items-center justify-between py-3">
-                    <span className="flex items-baseline gap-3">
-                      <span className="text-xs font-semibold text-muted">{String(i + 1).padStart(2, "0")}</span>
-                      <span className="text-lg font-semibold">{item.label}</span>
-                    </span>
-                    <span aria-hidden className="text-2xl leading-none text-muted transition group-open:rotate-45">
-                      +
-                    </span>
-                  </summary>
-                  <ul className="mb-3 space-y-1 rounded-xl bg-surface p-3">
-                    {item.children.map((c) => (
-                      <li key={c.href}>
-                        <NavLink overrides={linkOverrides} href={c.href} onClick={() => setMobileOpen(false)} className="block rounded-lg px-3 py-2 text-[15px]">
-                          {c.label}
-                        </NavLink>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              </li>
+              <MobileMenuSection key={item.href} number={i + 1} label={item.label} active={isActive(item.href)}>
+                {item.children.map((c) => (
+                  <li key={c.href}>
+                    <NavLink overrides={linkOverrides} href={c.href} onClick={() => setMobileOpen(false)} className="block rounded-lg px-3 py-2 text-[15px]">
+                      {c.label}
+                    </NavLink>
+                  </li>
+                ))}
+              </MobileMenuSection>
             ))}
           </ul>
           {mobileAuth && <div className="container-page border-t border-line py-5">{mobileAuth}</div>}
         </nav>
-      )}
+      </div>
     </header>
+  );
+}
+
+/** 모바일 메뉴의 큰 항목. 누르면 하위 메뉴가 부드럽게 펼쳐집니다. 현재 보고 있는 메뉴는 처음부터 펼쳐 둡니다. */
+function MobileMenuSection({ number, label, active, children }: { number: number; label: string; active: boolean; children: ReactNode }) {
+  const id = useId();
+  const [open, setOpen] = useState(active);
+  const [lastActive, setLastActive] = useState(active);
+  if (lastActive !== active) {
+    setLastActive(active);
+    setOpen(active);
+  }
+
+  return (
+    <li className="py-2">
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls={id} className="flex w-full items-center justify-between py-3 text-left">
+        <span className="flex items-baseline gap-3">
+          <span className="text-xs font-semibold text-muted">{String(number).padStart(2, "0")}</span>
+          <span className="text-lg font-semibold">{label}</span>
+        </span>
+        <span aria-hidden className={`text-2xl leading-none text-muted transition duration-300 motion-reduce:transition-none ${open ? "rotate-45" : ""}`}>
+          +
+        </span>
+      </button>
+      <div
+        id={id}
+        inert={!open}
+        className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${
+          open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+        }`}
+      >
+        <div className="overflow-hidden">
+          <ul className="mb-3 space-y-1 rounded-xl bg-surface p-3">{children}</ul>
+        </div>
+      </div>
+    </li>
   );
 }
