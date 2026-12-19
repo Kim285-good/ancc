@@ -5,7 +5,11 @@ import { AuthCard } from "@/components/auth/AuthCard";
 import { peekToken } from "@/lib/auth/tokens";
 import { ResetForm } from "./ResetForm";
 
-export const metadata: Metadata = { title: "비밀번호 재설정" };
+export const metadata: Metadata = {
+  title: "비밀번호 재설정",
+  // 주소에 든 토큰이 referrer 로 새어 나가지 않게 합니다.
+  referrer: "strict-origin",
+};
 
 export default function ResetPasswordPage({ searchParams }: PageProps<"/reset-password">) {
   return (

@@ -4,6 +4,7 @@ import { Suspense, ViewTransition } from "react";
 import { AuthNav } from "@/components/auth/AuthNav";
 import { VerifyEmailBanner } from "@/components/auth/VerifyEmailBanner";
 import { Footer } from "@/components/Footer";
+import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { Header } from "@/components/Header";
 import { site } from "@/config/site";
 import "./globals.css";
@@ -22,6 +23,8 @@ export const metadata: Metadata = {
   },
   description: site.description,
 };
+
+const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -48,6 +51,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <main className="flex-1">{children}</main>
         </ViewTransition>
         <Footer />
+        {gaId && (
+          <Suspense fallback={null}>
+            <GoogleAnalytics id={gaId} />
+          </Suspense>
+        )}
       </body>
     </html>
   );
