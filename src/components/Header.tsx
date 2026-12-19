@@ -20,7 +20,9 @@ export function Header({ auth, mobileAuth }: { auth?: ReactNode; mobileAuth?: Re
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   // 홈 화면 맨 위에서는 큰 사진 위에 투명하게 얹히고, 스크롤하거나 메뉴를 열면 원래 배경이 나타납니다.
-  const isHome = pathname === "/";
+  // Vercel 이 홈 화면 캐시를 다시 만들 때는 주소가 Next.js 내부 이름인 "/index" 로 들어올 수 있습니다.
+  // 이때 홈으로 알아보지 못하면 일반 페이지용 헤더가 캐시에 저장되고, 브라우저는 이를 고치지 않습니다.
+  const isHome = pathname === "/" || pathname === "/index";
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
